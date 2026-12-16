@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add User / Manage User — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Users" class="w-10 h-10 rounded-full bg-surface border border-outline-variant text-secondary flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Manage User</h1>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">FD-NTR-1058</p>
+        </div>
+      </div>
+      <span data-design-text-token="label-sm" class="px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-headline text-label-sm">Control Room</span>
+    </header>
+
+    <!-- Scrollable Form -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-28">
+
+      <!-- Personal Information Section -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Personal information</h2>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full name</span>
+          <input type="text" value="Priya Menon" class="w-full min-h-12 px-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Employee ID</span>
+            <input type="text" value="FD-NTR-1058" class="w-full min-h-12 px-gutter-md rounded-DEFAULT bg-surface border border-outline-variant font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Mobile number</span>
+            <input type="tel" value="+91 98450 23190" class="w-full min-h-12 px-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Work email</span>
+          <input type="email" value="priya.menon@forestdept.gov.in" class="w-full min-h-12 px-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+      </section>
+
+      <!-- Account Configuration Section -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Account configuration</h2>
+
+        <!-- Role Selection -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Role</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="min-h-12 px-gutter-md rounded-DEFAULT border-2 border-primary bg-primary-container/40 text-on-primary-container font-headline text-label-md flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hiking</span>
+              <span data-design-text-token="label-md">Field staff</span>
+            </button>
+            <button type="button" class="min-h-12 px-gutter-md rounded-DEFAULT border border-outline-variant bg-surface text-on-surface font-label text-label-md flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Control room</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Temporary Password Setup -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Temporary password</span>
+          <div class="relative flex items-center">
+            <input id="temp-password" type="password" value="TempNtr#2026" class="w-full min-h-12 pl-gutter-md pr-12 rounded-DEFAULT bg-surface border border-outline-variant font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <button id="toggle-temp-pw" type="button" aria-label="Show temporary password" class="absolute right-2 w-9 h-9 rounded-full text-secondary-text hover:bg-surface-container flex items-center justify-center">
+              <span id="temp-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">User will be prompted to update password on first sign-in.</span>
+        </label>
+
+        <!-- Account Status -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Account status</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button type="button" class="min-h-10 rounded-full border border-outline-variant bg-surface text-on-surface font-label text-label-sm">Active</button>
+            <button type="button" class="min-h-10 rounded-full border-2 border-primary bg-issue-gap-container text-on-warning-container font-headline text-label-sm">Temp password</button>
+            <button type="button" class="min-h-10 rounded-full border border-outline-variant bg-surface text-on-surface font-label text-label-sm">Inactive</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stretch Assignment Section -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Stretch assignment</h2>
+          <span id="selected-count" data-design-text-token="label-sm" class="px-gutter-md py-0.5 rounded-full bg-primary-container text-primary font-headline text-label-sm tabular-nums">2 selected</span>
+        </div>
+
+        <!-- Searchable Stretch Input -->
+        <label class="flex items-center gap-gutter-sm w-full h-11 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">search</span>
+          <input id="assign-search" type="search" placeholder="Search stretch code" class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-secondary-text focus:ring-0 focus:outline-none">
+        </label>
+
+        <!-- Selectable Stretch Cards -->
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Selected 1 -->
+          <label class="assign-item rounded-DEFAULT bg-primary-container/35 p-gutter-md border-2 border-primary flex items-center justify-between gap-gutter-md cursor-pointer" data-code="ntr-s-0020">
+            <div>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">NTR-S-0020</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">4.8 km • In progress</p>
+            </div>
+            <input type="checkbox" checked class="assign-cb w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+          </label>
+
+          <!-- Selected 2 -->
+          <label class="assign-item rounded-DEFAULT bg-primary-container/35 p-gutter-md border-2 border-primary flex items-center justify-between gap-gutter-md cursor-pointer" data-code="ntr-s-0014">
+            <div>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">NTR-S-0014</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">5.4 km • Submitted</p>
+            </div>
+            <input type="checkbox" checked class="assign-cb w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+          </label>
+
+          <!-- Unselected 3 -->
+          <label class="assign-item rounded-DEFAULT bg-surface p-gutter-md border border-outline-variant flex items-center justify-between gap-gutter-md cursor-pointer" data-code="ntr-s-009">
+            <div>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">NTR-S-009</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text tabular-nums">3.2 km • Not started</p>
+            </div>
+            <input type="checkbox" class="assign-cb w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Save User Button -->
+    <footer class="sticky bottom-0 z-30 bg-surface border-t border-outline-variant px-page-margin py-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-xl rounded-full bg-primary text-on-primary shadow-md active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+        <span data-design-text-token="label-lg" class="font-headline text-label-lg">Save User</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var pw = document.getElementById('temp-password');
+      var toggle = document.getElementById('toggle-temp-pw');
+      var eye = document.getElementById('temp-eye');
+      toggle.addEventListener('click', function () {
+        var hidden = pw.type === 'password';
+        pw.type = hidden ? 'text' : 'password';
+        eye.textContent = hidden ? 'visibility_off' : 'visibility';
+      });
+
+      var checkboxes = document.querySelectorAll('.assign-cb');
+      var countEl = document.getElementById('selected-count');
+      checkboxes.forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          var card = cb.closest('.assign-item');
+          card.classList.toggle('bg-primary-container/35', cb.checked);
+          card.classList.toggle('border-2', cb.checked);
+          card.classList.toggle('border-primary', cb.checked);
+          card.classList.toggle('bg-surface', !cb.checked);
+          card.classList.toggle('border', !cb.checked);
+          card.classList.toggle('border-outline-variant', !cb.checked);
+          var total = document.querySelectorAll('.assign-cb:checked').length;
+          countEl.textContent = total + ' selected';
+        });
+      });
+
+      var search = document.getElementById('assign-search');
+      search.addEventListener('input', function () {
+        var q = (search.value || '').trim().toLowerCase();
+        document.querySelectorAll('.assign-item').forEach(function (item) {
+          item.hidden = q && item.getAttribute('data-code').indexOf(q) === -1;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

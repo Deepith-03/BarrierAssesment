@@ -1,0 +1,338 @@
+import 'dart:math' as math;
+
+import 'package:file_selector/file_selector.dart';
+import 'package:xml/xml.dart';
+
+import '../../shared/ui.dart';
+
+Stretch parseRoute(String filename, String source) {
+  if (!filename.toLowerCase().endsWith('.kml')) {
+    throw const FormatException('Select a .kml file');
+  }
+  final doc = XmlDocument.parse(source);
+  if (doc.rootElement.name.local != 'kml') {
+    throw const FormatException('Expected a KML document');
+  }
+  Iterable<XmlElement> descendants(XmlNode n, String name) =>
+      n.descendants.whereType<XmlElement>().where((e) => e.name.local == name);
+  var distance = 0.0, lines = 0;
+  for (final line in descendants(doc, 'LineString')) {
+    final value =
+        descendants(line, 'coordinates').firstOrNull?.innerText.trim() ?? '';
+    final points = value.split(RegExp(r'\s+')).map((v) {
+      final parts = v.split(',');
+      final x = double.tryParse(parts.first),
+          y = parts.length > 1 ? double.tryParse(parts[1]) : null;
+      if (x == null ||
+          y == null ||
+          !x.isFinite ||
+          !y.isFinite ||
+          x.abs() > 180 ||
+          y.abs() > 90) {
+        throw const FormatException('Invalid route coordinates');
+      }
+      return (x * math.pi / 180, y * math.pi / 180);
+    }).toList();
+    if (points.length < 2) {
+      throw const FormatException('Route needs at least two points');
+    }
+    lines++;
+    for (var i = 1; i < points.length; i++) {
+      final (x, y) = points[i - 1];
+      final (u, v) = points[i];
+      final h =
+          math.pow(math.sin((v - y) / 2), 2) +
+          math.cos(y) * math.cos(v) * math.pow(math.sin((u - x) / 2), 2);
+      distance += 12742 * math.asin(math.sqrt(h.clamp(0, 1)));
+    }
+  }
+  if (lines == 0) {
+    throw const FormatException('Missing LineString route coordinates');
+  }
+  final stem = filename.substring(0, filename.length - 4);
+  final code = RegExp(r'^[A-Za-z0-9-]+').stringMatch(stem)?.toUpperCase();
+  if (code == null) {
+    throw const FormatException('File name must start with a stretch code');
+  }
+  final name = descendants(
+    doc,
+    'Placemark',
+  ).expand((p) => descendants(p, 'name')).firstOrNull?.innerText.trim();
+  return Stretch(
+    name?.isNotEmpty == true
+        ? name!
+        : stem.replaceFirst(RegExp(r'^[^_]+_'), '').replaceAll('_', ' '),
+    code,
+    '${distance.toStringAsFixed(1)} km',
+    0,
+    [],
+  );
+}
+
+class ImportStretch extends ConsumerStatefulWidget {
+  const ImportStretch({super.key});
+  @override
+  ConsumerState<ImportStretch> createState() => _ImportState();
+}
+
+class _ImportState extends ConsumerState<ImportStretch> {
+  final files = <(String, Stretch?, String)>[];
+  bool busy = false;
+  Future<void> browse() async {
+    setState(() => busy = true);
+    try {
+      final selected = await openFiles(
+        acceptedTypeGroups: [
+          const XTypeGroup(
+            label: 'KML routes',
+            extensions: ['kml'],
+            mimeTypes: [
+              'application/vnd.google-earth.kml+xml',
+              'application/xml',
+              'text/xml',
+              'application/octet-stream',
+            ],
+          ),
+        ],
+      );
+      for (final f in selected) {
+        try {
+          final s = parseRoute(f.name, await f.readAsString());
+          if (!mounted) return;
+          if (ref.read(repository).stretches.any((x) => x.code == s.code) ||
+              files.any((x) => x.$2?.code == s.code)) {
+            throw const FormatException('Stretch code already exists');
+          }
+          files.add((f.name, s, 'Valid KML • ${s.km}'));
+        } catch (e) {
+          files.add((
+            f.name,
+            null,
+            e is FormatException ? e.message : 'Unable to read route geometry',
+          ));
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open the file picker')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) => Screen(
+    'Add Stretch',
+    content([
+      title('KML Route Import'),
+      Panel([
+        const Icon(Icons.cloud_upload_outlined, size: 56, color: blue),
+        title('Select KML files'),
+        const Text(
+          'Each .kml file represents one forest barrier stretch. Multiple files supported.',
+        ),
+        action(
+          busy ? 'Reading files…' : 'Browse files',
+          busy ? null : browse,
+          Icons.folder_open,
+        ),
+      ]),
+      title('Selected files  ${files.length}'),
+      for (final item in files)
+        Panel([
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(item.$1),
+            subtitle: Text(item.$3),
+            trailing: IconButton(
+              tooltip: 'Remove file',
+              icon: const Icon(Icons.close),
+              onPressed: busy ? null : () => setState(() => files.remove(item)),
+            ),
+          ),
+        ]),
+    ]),
+    footer: action(
+      'Add Stretch',
+      busy || files.isEmpty || files.any((f) => f.$2 == null)
+          ? null
+          : () {
+              ref
+                  .read(repository)
+                  .importStretches(files.map((f) => f.$2!).toList());
+              c.pop();
+            },
+      Icons.add_location_alt,
+    ),
+  );
+}
+
+class UserForm extends ConsumerStatefulWidget {
+  final String? id;
+  const UserForm({this.id, super.key});
+  @override
+  ConsumerState<UserForm> createState() => _UserForm();
+}
+
+class _UserForm extends ConsumerState<UserForm> {
+  final form = GlobalKey<FormState>();
+  late final Staff? prior;
+  late String name, id, email, mobile, role, status;
+  late Set<String> assigned;
+  String search = '', password = '';
+  bool hidden = true;
+  @override
+  void initState() {
+    super.initState();
+    prior = ref
+        .read(repository)
+        .staff
+        .where((u) => u.id == widget.id)
+        .firstOrNull;
+    name = prior?.name ?? '';
+    id = prior?.id ?? '';
+    email = prior?.email ?? '';
+    mobile = prior?.mobile ?? '';
+    role = prior?.role ?? fieldStaff;
+    status = prior?.status ?? 'Active';
+    assigned = {...?prior?.assignments};
+  }
+
+  Widget field(
+    String label,
+    String value,
+    ValueChanged<String> change, {
+    TextInputType? type,
+  }) => TextFormField(
+    initialValue: value,
+    keyboardType: type,
+    decoration: InputDecoration(labelText: label),
+    onChanged: (v) => change(v.trim()),
+    validator: (v) {
+      final input = v?.trim() ?? '';
+      if (input.isEmpty && label != 'Mobile number') {
+        return 'Enter ${label.toLowerCase()}';
+      }
+      if (label == 'Work email' &&
+          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(input)) {
+        return 'Enter a valid email';
+      }
+      if (ref
+          .read(repository)
+          .staff
+          .any(
+            (u) =>
+                u != prior &&
+                ((label == 'Employee ID' &&
+                        u.id.toLowerCase() == input.toLowerCase()) ||
+                    (label == 'Work email' &&
+                        u.email.toLowerCase() == input.toLowerCase())),
+          )) {
+        return 'Already in use';
+      }
+      return null;
+    },
+  );
+  @override
+  Widget build(BuildContext c) => Screen(
+    prior == null ? 'Add User' : 'Manage User',
+    Form(
+      key: form,
+      child: content([
+        Panel([
+          title('Personal information'),
+          field('Full name', name, (v) => name = v),
+          field('Employee ID', id, (v) => id = v),
+          field(
+            'Mobile number',
+            mobile,
+            (v) => mobile = v,
+            type: TextInputType.phone,
+          ),
+          field(
+            'Work email',
+            email,
+            (v) => email = v,
+            type: TextInputType.emailAddress,
+          ),
+        ]),
+        Panel([
+          title('Account configuration'),
+          const Text('Role'),
+          chips(
+            [fieldStaff, controlStaff],
+            role,
+            (v) => setState(() => role = v),
+          ),
+          TextFormField(
+            obscureText: hidden,
+            onChanged: (v) => password = v,
+            decoration: InputDecoration(
+              labelText: 'Temporary password',
+              suffixIcon: IconButton(
+                tooltip: 'Toggle visibility',
+                icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
+                onPressed: () => setState(() => hidden = !hidden),
+              ),
+            ),
+          ),
+          const Text('Account status'),
+          chips(
+            ['Active', temporary, 'Inactive'],
+            status,
+            (v) => setState(() => status = v),
+          ),
+        ]),
+        if (role == fieldStaff)
+          Panel([
+            title('Stretch assignment • ${assigned.length} selected'),
+            TextField(
+              decoration: const InputDecoration(hintText: 'Search stretches'),
+              onChanged: (v) => setState(() => search = v.toLowerCase()),
+            ),
+            for (final s
+                in ref
+                    .watch(repository)
+                    .stretches
+                    .where(
+                      (s) =>
+                          '${s.code} ${s.name}'.toLowerCase().contains(search),
+                    ))
+              CheckboxListTile(
+                title: Text(s.code),
+                subtitle: Text('${s.km} • ${s.status}'),
+                value: assigned.contains(s.code),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    assigned.add(s.code);
+                  } else {
+                    assigned.remove(s.code);
+                  }
+                }),
+              ),
+          ]),
+      ]),
+    ),
+    footer: action('Save User', () {
+      if (!form.currentState!.validate()) return;
+      ref
+          .read(repository)
+          .saveUser(
+            prior,
+            Staff(
+              name,
+              id,
+              mobile,
+              email,
+              role,
+              password.isNotEmpty ? temporary : status,
+              role == fieldStaff ? assigned : {},
+            ),
+          );
+      c.pop();
+    }, Icons.save),
+  );
+}

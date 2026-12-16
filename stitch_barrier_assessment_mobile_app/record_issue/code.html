@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Record Issue — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Active Assessment" class="w-10 h-10 rounded-full bg-surface border border-outline-variant text-secondary flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Record Issue</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">North Boundary Sector</p>
+        </div>
+      </div>
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary bg-primary-container px-gutter-sm py-0.5 rounded-full">NTR-S-0020</span>
+    </header>
+
+    <!-- Form Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-28">
+
+      <!-- Issue Type Selector -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">category</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Issue type</h2>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-DEFAULT border-2 border-primary bg-primary-container/40 text-on-surface flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-issue-gap" aria-hidden="true">space_bar</span>
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg">Gap</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-DEFAULT border border-outline-variant bg-surface text-on-surface flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-issue-damage" aria-hidden="true">bolt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Damage</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-DEFAULT border border-outline-variant bg-surface text-on-surface flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-issue-breach" aria-hidden="true">dangerous</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Breach</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-DEFAULT border border-outline-variant bg-surface text-on-surface flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-issue-other" aria-hidden="true">more_horiz</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Other</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Barricade Type & Gap Length -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Barricade type</span>
+          <select class="w-full min-h-[48px] px-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option selected>Railway barricade</option>
+            <option>Elephant-proof trench (EPT)</option>
+            <option>Solar fence</option>
+            <option>Hanging fence</option>
+            <option>Any other type</option>
+          </select>
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Gap length (meters)</span>
+          <div class="relative flex items-center">
+            <input type="number" value="12" inputmode="decimal" class="w-full min-h-[48px] px-gutter-lg pr-12 rounded-DEFAULT bg-surface border border-outline-variant font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums">
+            <span data-design-text-token="label-md" class="absolute right-4 font-label text-label-md text-secondary-text">m</span>
+          </div>
+        </label>
+      </section>
+
+      <!-- GPS Location -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">GPS coordinates</h2>
+          </div>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Locked ±3m</span>
+        </div>
+
+        <div class="rounded-DEFAULT bg-surface-container-low px-gutter-md py-gutter-md border border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">11.6854° N, 76.1320° E</span>
+          <span class="material-symbols-outlined text-[18px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">gps_fixed</span>
+        </div>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[44px] px-gutter-lg rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center gap-gutter-sm active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Capture current location</span>
+        </button>
+      </section>
+
+      <!-- Photo Capture & Preview -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">photo_camera</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Issue photograph</h2>
+        </div>
+
+        <div class="relative rounded-md overflow-hidden border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPxM55ZmGhUhEqdkjMivKua6vb3BwbXEq9hbNwrzDd_H_uOHqB-hiVjK1EmECwqex7qgMhKGx_UFIXoOcEZtGLSFzXQLtHEhR-vNd195ToyhdTDZnRWfKDAO7l8DKYc9I4fVKzJzd0--bhTgtbA3TatVwzLLs9EgYLSQEkygkQqAkaAI7mfiQTefoiVAXgDH7VG2uF-QJojhZuz5ueD_ESpf8brg-EH6sy_3xIXWUjvE0TDwDL5tgYCdii_FxL7A" alt="Damaged railway barricade showing a 12-meter gap along the forest perimeter" class="w-full h-44 object-cover">
+          <span class="absolute bottom-2 right-2 px-gutter-sm py-0.5 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">IMG_0412.JPG</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center gap-gutter-xs border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-md" class="font-headline text-label-md">Retake photo</span>
+          </button>
+          <button type="button" class="min-h-[44px] px-gutter-md rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center gap-gutter-xs border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-md" class="font-headline text-label-md">Gallery</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Suggested Remedial Measure -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-xs">
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Suggested remedial measure</span>
+          <textarea rows="3" class="w-full p-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">Weld 12m replacement steel rail beam and reinforce concrete footing at Sector 4.</textarea>
+        </label>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Save Button -->
+    <footer class="sticky bottom-0 z-30 bg-surface border-t border-outline-variant px-page-margin py-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-full bg-primary text-on-primary shadow-md active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+        <span data-design-text-token="label-lg" class="font-headline text-label-lg">Save issue</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

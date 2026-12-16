@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review &amp; Submit — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Barricade Details" class="w-10 h-10 rounded-full bg-surface border border-outline-variant text-secondary flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Review &amp; Submit</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">North Boundary Sector</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary bg-primary-container px-gutter-sm py-0.5 rounded-full">NTR-S-0020</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text mt-0.5 tabular-nums">4.8 km</p>
+        </div>
+      </div>
+
+      <!-- Three-Step Progress Indicator -->
+      <nav aria-label="Assessment steps" class="grid grid-cols-3 items-center gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Issues</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Barricade</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-headline text-label-sm flex items-center justify-center shrink-0">3</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md text-primary">Submit</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Review Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md pb-32">
+
+      <!-- Assessment Completion Indicator -->
+      <section class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+          <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4"></circle>
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="0"></circle>
+          </svg>
+          <span data-design-text-token="label-sm" class="absolute font-headline text-label-sm text-on-surface tabular-nums">100%</span>
+        </div>
+        <div class="flex-1">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Assessment complete</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">All required sections are filled. Confirm below to submit.</p>
+        </div>
+      </section>
+
+      <!-- Validation Warning Banner (Optional Incomplete Section Example) -->
+      <section class="rounded-lg bg-warning-container p-gutter-md border border-warning/40 flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">Offline sync ready: submission will upload immediately on cellular connection.</p>
+      </section>
+
+      <!-- Recorded Issues Summary -->
+      <article class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+        <header class="flex items-center justify-between">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recorded issues (3)</h3>
+          <button type="button" class="inline-flex items-center gap-1 text-primary font-headline text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-md">Edit</span>
+          </button>
+        </header>
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+          <div class="rounded-DEFAULT bg-issue-gap-container px-gutter-sm py-gutter-sm text-center">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-on-warning-container tabular-nums">1</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Gap (12 m)</p>
+          </div>
+          <div class="rounded-DEFAULT bg-issue-damage-container px-gutter-sm py-gutter-sm text-center">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-issue-damage tabular-nums">1</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Damage</p>
+          </div>
+          <div class="rounded-DEFAULT bg-issue-breach-container px-gutter-sm py-gutter-sm text-center">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-on-error-container tabular-nums">1</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Breach (4 m)</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Barricade Details Summary -->
+      <article class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Barricade details</h3>
+          <button type="button" class="inline-flex items-center gap-1 text-primary font-headline text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-md">Edit</span>
+          </button>
+        </header>
+        <dl class="flex flex-col gap-gutter-sm text-body-md">
+          <div class="flex justify-between gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Types</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Railway barricade, EPT</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Construction years</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right tabular-nums">2019, 2020, 2022</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Repairs (last 2 yrs)</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Yes — EPT desilting (2025)</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Barrier done by</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">NTR</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- Confirmation Checkbox -->
+      <label class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-start gap-gutter-md cursor-pointer">
+        <input id="confirm-checkbox" type="checkbox" class="mt-0.5 w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-snug">I have assessed the complete stretch and all issues are saved.</span>
+      </label>
+    </main>
+
+    <!-- Sticky Bottom Final Submit Button -->
+    <footer class="sticky bottom-0 z-30 bg-surface border-t border-outline-variant px-page-margin py-gutter-md">
+      <button id="final-submit-btn" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-full bg-surface-container-high text-on-surface-variant cursor-not-allowed transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+        <span data-design-text-token="label-lg" class="font-headline text-label-lg">Final Submit</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var cb = document.getElementById('confirm-checkbox');
+      var btn = document.getElementById('final-submit-btn');
+      cb.addEventListener('change', function () {
+        btn.disabled = !cb.checked;
+        btn.classList.toggle('bg-primary', cb.checked);
+        btn.classList.toggle('text-on-primary', cb.checked);
+        btn.classList.toggle('shadow-md', cb.checked);
+        btn.classList.toggle('cursor-not-allowed', !cb.checked);
+        btn.classList.toggle('bg-surface-container-high', !cb.checked);
+        btn.classList.toggle('text-on-surface-variant', !cb.checked);
+      });
+    })();
+  </script>
+
+
+</body></html>

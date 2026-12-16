@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-surface flex flex-col justify-between shadow-lg overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Forest-Inspired Top Illustration & Brand Header -->
+    <header class="relative bg-primary-container/40 pt-gutter-xl pb-gutter-lg px-page-margin flex flex-col items-center text-center overflow-hidden">
+      <!-- Subtle Topographic Forest Illustration SVG -->
+      <svg class="w-full h-36 mb-gutter-md" viewBox="0 0 360 144" fill="none" aria-hidden="true">
+        <rect width="360" height="144" rx="20" fill="#DCEBFF"></rect>
+        <path d="M0 112 C60 88 120 120 190 92 C255 66 310 96 360 76 L360 144 L0 144 Z" fill="#C2E5AC"></path>
+        <path d="M0 124 C75 104 140 132 220 110 C285 92 325 114 360 102 L360 144 L0 144 Z" fill="#A8D88E"></path>
+        <!-- Minimal Pine Trees -->
+        <g fill="#2E7D32">
+          <polygon points="58,72 48,96 68,96"></polygon><polygon points="58,84 44,108 72,108"></polygon>
+          <polygon points="84,82 76,102 92,102"></polygon><polygon points="84,92 74,112 94,112"></polygon>
+          <polygon points="274,64 264,88 284,88"></polygon><polygon points="274,76 260,100 288,100"></polygon>
+          <polygon points="304,76 296,96 312,96"></polygon><polygon points="304,86 294,106 314,106"></polygon>
+        </g>
+        <!-- Barricade Route Line -->
+        <path d="M40 128 C110 112 150 122 210 108 C265 96 300 108 332 98" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M40 128 C110 112 150 122 210 108 C265 96 300 108 332 98" stroke="#0055FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"></path>
+        <circle cx="40" cy="128" r="5" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+        <circle cx="332" cy="98" r="5" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+      </svg>
+
+      <!-- App Logo & Name -->
+      <div class="w-14 h-14 rounded-md bg-primary text-on-primary shadow-md flex items-center justify-center mb-gutter-md">
+        <span class="material-symbols-outlined text-[30px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">forest</span>
+      </div>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Barrier Assessment</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Forest Barricade Monitoring &amp; Field Inspection</p>
+    </header>
+
+    <!-- Sign-In Form -->
+    <main class="flex-1 px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <!-- Work Email -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Work email</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-4 text-primary pointer-events-none flex items-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">mail</span>
+            </span>
+            <input type="email" value="arjun.nair@forestdept.gov.in" placeholder="officer@forestdept.gov.in" inputmode="email" autocomplete="email" class="w-full min-h-[48px] pl-12 pr-gutter-lg py-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-lg text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </div>
+        </label>
+
+        <!-- Password with Visibility Toggle -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-4 text-primary pointer-events-none flex items-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">lock</span>
+            </span>
+            <input id="password-input" type="password" value="ForestField#2026" placeholder="Enter your password" autocomplete="current-password" class="w-full min-h-[48px] pl-12 pr-12 py-gutter-md rounded-DEFAULT bg-surface border border-outline-variant text-body-lg text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <button id="toggle-password" type="button" aria-label="Show password" class="absolute right-3 w-9 h-9 rounded-full text-secondary-text hover:bg-surface-container flex items-center justify-center">
+              <span id="eye-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <!-- Role Routing Hint -->
+        <div class="rounded-DEFAULT bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">verified_user</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">You will be routed to Field Officer or Control Room automatically based on your assigned role.</p>
+        </div>
+
+        <!-- Sign-in Button -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-full bg-primary text-on-primary shadow-md hover:opacity-95 active:scale-95 transition-transform duration-state-change ease-state-change mt-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Sign in</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+        </button>
+      </form>
+    </main>
+
+    <!-- Footer Support Note -->
+    <footer class="px-page-margin pb-gutter-xl pt-gutter-sm text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Forestry Perimeter Operations • v2.4</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('password-input');
+      var btn = document.getElementById('toggle-password');
+      var icon = document.getElementById('eye-icon');
+      btn.addEventListener('click', function () {
+        var isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+    })();
+  </script>
+
+
+</body></html>

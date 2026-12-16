@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Room — Stretches — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-surface flex flex-col relative overflow-x-hidden shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Upper Map Section (~50% of viewport) -->
+    <section class="relative w-full h-[420px] bg-map-forest-base overflow-hidden shrink-0" aria-label="Control Room all stretches terrain map">
+      <!-- Natural Green Forest Terrain & All Stretches SVG -->
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 393 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="393" height="420" fill="#D9F0C7"></rect>
+        <path d="M-30,65 C40,28 130,85 210,42 C290,5 350,38 420,18 L420,420 L-30,420 Z" fill="#CEEBB9"></path>
+        <path d="M-20,145 C60,110 120,170 205,130 C290,90 340,140 415,110 L415,420 L-20,420 Z" fill="#C2E5AC"></path>
+        <path d="M180,210 C240,180 310,200 410,165 L410,420 L150,420 Z" fill="#B5DF9C"></path>
+        <path d="M-10,110 Q90,80 180,115 T395,90" fill="none" stroke="#B2DC9B" stroke-width="1.2"></path>
+        <path d="M-10,240 Q105,210 205,245 T400,220" fill="none" stroke="#A6D48C" stroke-width="1.2"></path>
+        <!-- Winding forest river -->
+        <path d="M398,70 C355,95 375,140 330,170 C285,200 310,245 265,275 C220,305 215,350 170,385 L140,420" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" opacity="0.35"></path>
+        <path d="M398,70 C355,95 375,140 330,170 C285,200 310,245 265,275 C220,305 215,350 170,385 L140,420" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"></path>
+        <!-- Pine tree clusters -->
+        <g fill="#2E7D32">
+          <polygon points="48,255 42,269 54,269"></polygon><polygon points="48,262 40,277 56,277"></polygon>
+          <polygon points="245,66 239,79 251,79"></polygon><polygon points="245,73 237,86 253,86"></polygon>
+          <polygon points="315,205 310,217 320,217"></polygon><polygon points="315,211 308,223 322,223"></polygon>
+          <polygon points="205,305 200,317 210,317"></polygon><polygon points="205,311 198,323 212,323"></polygon>
+        </g>
+
+        <!-- Stretch 1 (Submitted - Green #16A34A) -->
+        <path d="M40,152 C88,132 130,148 178,122" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+        <path d="M40,152 C88,132 130,148 178,122" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round"></path>
+        <circle cx="40" cy="152" r="5" fill="#16A34A" stroke="#FFFFFF" stroke-width="2"></circle>
+        <circle cx="178" cy="122" r="5" fill="#16A34A" stroke="#FFFFFF" stroke-width="2"></circle>
+
+        <!-- Stretch 2 (In progress - Primary Blue #0055FF) -->
+        <path d="M62,312 C95,280 135,292 165,252 C195,212 245,230 275,182 C295,152 318,146 332,130" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path>
+        <path d="M62,312 C95,280 135,292 165,252 C195,212 245,230 275,182 C295,152 318,146 332,130" fill="none" stroke="#0055FF" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="7 6"></path>
+        <circle cx="62" cy="312" r="6" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+        <circle cx="332" cy="130" r="6" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+
+        <!-- Stretch 3 (Not started - Amber #F59E0B) -->
+        <path d="M225,318 C258,295 292,302 325,274" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+        <path d="M225,318 C258,295 292,302 325,274" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 5"></path>
+        <circle cx="225" cy="318" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"></circle>
+        <circle cx="325" cy="274" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"></circle>
+      </svg>
+
+      <!-- Floating Search Bar -->
+      <div class="relative z-20 px-page-margin pt-gutter-lg">
+        <label class="flex items-center gap-gutter-md w-full h-12 px-gutter-lg rounded-full bg-surface shadow-md border border-outline-variant/60">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">search</span>
+          <input id="cr-stretch-search" type="search" placeholder="Search stretch code" aria-label="Search stretch code" class="w-full bg-transparent border-0 p-0 text-body-lg text-on-surface placeholder:text-secondary-text focus:ring-0 focus:outline-none">
+        </label>
+      </div>
+
+      <!-- Top-Left Compass Control -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reset map north" class="absolute top-[76px] left-4 z-20 w-10 h-10 rounded-full bg-surface shadow-md border border-outline-variant/60 flex flex-col items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="font-headline text-[9px] leading-none font-bold text-secondary">N</span>
+        <span class="material-symbols-outlined text-[16px] text-primary -mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+      </button>
+
+      <!-- Status Legend Pill (Submitted, In progress, Not started) -->
+      <div class="absolute top-[76px] left-[64px] z-20 px-gutter-md py-1.5 rounded-full bg-surface shadow-md border border-outline-variant/60 flex items-center gap-gutter-md">
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Submitted</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">In progress</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-warning" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Not started</span>
+        </span>
+      </div>
+
+      <!-- Right Side Map Controls -->
+      <div class="absolute right-4 bottom-12 z-20 flex flex-col items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Map layers" class="w-10 h-10 rounded-full bg-surface text-secondary shadow-md border border-outline-variant/60 flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Current location" class="w-10 h-10 rounded-full bg-surface text-secondary shadow-md border border-outline-variant/60 flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+        </button>
+        <div class="flex flex-col rounded-full bg-surface shadow-md border border-outline-variant/60 overflow-hidden">
+          <button type="button" aria-label="Zoom in" class="w-10 h-9 flex items-center justify-center text-secondary hover:bg-surface-container border-b border-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </button>
+          <button type="button" aria-label="Zoom out" class="w-10 h-9 flex items-center justify-center text-secondary hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Map Scale Indicator -->
+      <div class="absolute left-4 bottom-9 z-20 flex flex-col gap-0.5 pointer-events-none">
+        <div class="flex items-center justify-between w-[96px] font-label text-label-sm text-secondary">
+          <span data-design-text-token="label-sm">0</span>
+          <span data-design-text-token="label-sm">1 km</span>
+          <span data-design-text-token="label-sm">2 km</span>
+        </div>
+        <div class="w-[96px] h-1.5 border-l-2 border-r-2 border-b-2 border-secondary flex">
+          <div class="w-1/2 border-r border-secondary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Draggable White Bottom Sheet: Stretch Register -->
+    <main class="relative z-30 -mt-6 flex-1 bg-surface rounded-t-xl shadow-xl px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-outline mx-auto mb-gutter-xs" aria-hidden="true"></div>
+
+      <!-- Heading, Count & Add KML Action -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Stretch Register</h1>
+          <span id="cr-stretch-count" data-design-text-token="label-md" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-primary-container text-primary font-headline text-label-md tabular-nums">3</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-1 min-h-9 px-gutter-md rounded-full bg-primary text-on-primary shadow-sm active:scale-95 transition-transform duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Add KML</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Filter Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs no-scrollbar" role="tablist" aria-label="Filter stretches by status">
+        <button data-filter="all" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-pressed="true" class="cr-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+        </button>
+        <button data-filter="not-started" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="cr-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Not started</span>
+        </button>
+        <button data-filter="in-progress" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="cr-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">In progress</span>
+        </button>
+        <button data-filter="submitted" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="cr-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Submitted</span>
+        </button>
+      </div>
+
+      <!-- Stretch Register Cards -->
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Card 1: In progress -->
+        <article data-status="in-progress" data-search="north boundary sector ntr-s-0020 railway barricade ept" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="cr-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0 flex-1">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">North Boundary Sector</h2>
+              <div class="flex flex-wrap items-center gap-gutter-xs mt-0.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-0020 • 4.8 km</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-headline text-label-sm shrink-0">In progress</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-10 px-gutter-md rounded-full bg-primary-container text-on-primary-container font-headline text-label-md inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Open</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-secondary-text">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Railway barricade, EPT</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">3 issues • 16 Dec 2026</span>
+          </div>
+        </article>
+
+        <!-- Card 2: Submitted -->
+        <article data-status="submitted" data-search="west valley corridor ntr-s-0014 railway barricade solar fence" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="cr-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0 flex-1">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">West Valley Corridor</h2>
+              <div class="flex flex-wrap items-center gap-gutter-xs mt-0.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-0014 • 5.4 km</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-headline text-label-sm shrink-0">Submitted</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-10 px-gutter-md rounded-full bg-primary-container text-on-primary-container font-headline text-label-md inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Open</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-secondary-text">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Railway barricade, Solar fence</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">1 issue • 14 Dec 2026</span>
+          </div>
+        </article>
+
+        <!-- Card 3: Not started -->
+        <article data-status="not-started" data-search="east ridge perimeter ntr-s-009 ept" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="cr-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0 flex-1">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">East Ridge Perimeter</h2>
+              <div class="flex flex-wrap items-center gap-gutter-xs mt-0.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-009 • 3.2 km</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-headline text-label-sm shrink-0">Not started</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-10 px-gutter-md rounded-full bg-primary-container text-on-primary-container font-headline text-label-md inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Open</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-secondary-text">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Elephant-proof trench (EPT)</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">0 issues • 10 Dec 2026</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- Control Room Bottom Navigation (4 Tabs) -->
+    <nav class="sticky bottom-0 z-40 bg-surface border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-4 items-center" aria-label="Control Room navigation">
+      <a href="#stretches" class="flex flex-col items-center gap-1 py-1 text-primary">
+        <span class="w-14 h-8 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">map</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-primary">Stretches</span>
+      </a>
+      <a href="#submissions" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_turned_in</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Submissions</span>
+      </a>
+      <a href="#users" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Users</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.cr-chip');
+      var cards = document.querySelectorAll('.cr-card');
+      var countEl = document.getElementById('cr-stretch-count');
+      var search = document.getElementById('cr-stretch-search');
+      var active = 'all';
+
+      function filter() {
+        var q = (search.value || '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var statusOk = active === 'all' || card.getAttribute('data-status') === active;
+          var queryOk = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+          var show = statusOk && queryOk;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        countEl.textContent = String(visible);
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          active = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            var sel = c === chip;
+            c.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            c.classList.toggle('bg-primary', sel);
+            c.classList.toggle('text-on-primary', sel);
+            c.classList.toggle('shadow-sm', sel);
+            c.classList.toggle('bg-surface', !sel);
+            c.classList.toggle('border', !sel);
+            c.classList.toggle('border-outline-variant', !sel);
+            c.classList.toggle('text-on-surface', !sel);
+            var chk = c.querySelector('.chip-check');
+            if (chk) chk.classList.toggle('hidden', !sel);
+          });
+          filter();
+        });
+      });
+
+      search.addEventListener('input', filter);
+    })();
+  </script>
+
+
+</body></html>

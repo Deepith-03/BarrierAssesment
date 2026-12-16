@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Issues — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header with Search & Filter Chips -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">My Issues</h1>
+          <span id="issue-count" data-design-text-token="label-md" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-primary-container text-primary font-headline text-label-md tabular-nums">4</span>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Field Officer Log</span>
+      </div>
+
+      <!-- Search Bar -->
+      <label class="flex items-center gap-gutter-md w-full h-12 px-gutter-lg rounded-full bg-surface-container-low border border-outline-variant">
+        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">search</span>
+        <input id="issue-search" type="search" placeholder="Search by stretch code or barrier" aria-label="Search issues" class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-secondary-text focus:ring-0 focus:outline-none">
+      </label>
+
+      <!-- Filter Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Filter issues by type">
+        <button data-filter="all" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-pressed="true" class="issue-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+        </button>
+        <button data-filter="gap" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="issue-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Gap</span>
+        </button>
+        <button data-filter="damage" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="issue-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Damage</span>
+        </button>
+        <button data-filter="breach" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="issue-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Breach</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Consolidated Issues List -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Issue 1: Gap (Draft / In progress) -->
+      <article data-type="gap" data-search="gap ntr-s-0020 railway barricade north boundary" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="issue-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPxM55ZmGhUhEqdkjMivKua6vb3BwbXEq9hbNwrzDd_H_uOHqB-hiVjK1EmECwqex7qgMhKGx_UFIXoOcEZtGLSFzXQLtHEhR-vNd195ToyhdTDZnRWfKDAO7l8DKYc9I4fVKzJzd0--bhTgtbA3TatVwzLLs9EgYLSQEkygkQqAkaAI7mfiQTefoiVAXgDH7VG2uF-QJojhZuz5ueD_ESpf8brg-EH6sy_3xIXWUjvE0TDwDL5tgYCdii_FxL7A" alt="Gap on railway barricade at NTR-S-0020" class="w-20 h-20 rounded-md object-cover shrink-0 border border-outline-variant">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-gap-container text-on-warning-container font-headline text-label-sm">Gap • 12 m</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">In progress</span>
+          </div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Railway barricade</p>
+          <div class="flex items-center gap-gutter-sm text-secondary-text">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">NTR-S-0020</span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">11.6854° N</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+      </article>
+
+      <!-- Issue 2: Damage (In progress) -->
+      <article data-type="damage" data-search="damage ntr-s-0020 solar fence north boundary" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="issue-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBct9ce4y3usCu50y4Vu1f8A8C8-icXanUMkqa_IriRLaTMs_9LqNWpx2qRQ5-Ic00tJKixG1O59SSVLr5LzbDY9OG-lpoxr4YPxdiQV08KGauh69HBHaRYdN_H8t-vs9iZFAmAxVAkv9EH-UzoOMvLCp4L6gaB3Lu45iHjZp3ZLRRlEAFytVREevL0KrhV2bNTa9r5oUnP8LOIlN-rClGXxFTVg4xkhlwVn0eSxZKlyuqdKOH2wfe4UybcsOY" alt="Damaged solar fence post at NTR-S-0020" class="w-20 h-20 rounded-md object-cover shrink-0 border border-outline-variant">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-damage-container text-issue-damage font-headline text-label-sm">Damage</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">In progress</span>
+          </div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Solar fence</p>
+          <div class="flex items-center gap-gutter-sm text-secondary-text">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">NTR-S-0020</span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">11.6891° N</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+      </article>
+
+      <!-- Issue 3: Breach (In progress) -->
+      <article data-type="breach" data-search="breach ntr-s-0020 elephant-proof trench ept" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="issue-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLul72yMf-RbQEJ70a0BU3CDjVo4PT_uZWY39WsRylsJejQsDg8jMtaVyQShDaj2L0BwuX3v5tAKg95v1TDXJqo7jKwboh6wgaAoXxBCtx5Kk_easkDj4Wsg1lJRg73BN4fJ3D8Ur4nVwTkNyjtEXY5ngVbTyNn7VS_5CLspSF2EmHyjpFa5rAI_kDKthuhIkG2ZKh-0kNKeiHl3L_rKuhpRnTcAorl8AoNd6Z6FKigFT_ig6Zh9EOg_KU" alt="Elephant-proof trench breach at NTR-S-0020" class="w-20 h-20 rounded-md object-cover shrink-0 border border-outline-variant">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-breach-container text-on-error-container font-headline text-label-sm">Breach • 4 m</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">In progress</span>
+          </div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Elephant-proof trench</p>
+          <div class="flex items-center gap-gutter-sm text-secondary-text">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">NTR-S-0020</span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">11.6912° N</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+      </article>
+
+      <!-- Issue 4: Gap (Submitted) -->
+      <article data-type="gap" data-search="gap ntr-s-0014 railway barricade west valley" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="issue-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPxM55ZmGhUhEqdkjMivKua6vb3BwbXEq9hbNwrzDd_H_uOHqB-hiVjK1EmECwqex7qgMhKGx_UFIXoOcEZtGLSFzXQLtHEhR-vNd195ToyhdTDZnRWfKDAO7l8DKYc9I4fVKzJzd0--bhTgtbA3TatVwzLLs9EgYLSQEkygkQqAkaAI7mfiQTefoiVAXgDH7VG2uF-QJojhZuz5ueD_ESpf8brg-EH6sy_3xIXWUjvE0TDwDL5tgYCdii_FxL7A" alt="Submitted gap on railway barricade at NTR-S-0014" class="w-20 h-20 rounded-md object-cover shrink-0 border border-outline-variant">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-gap-container text-on-warning-container font-headline text-label-sm">Gap • 8 m</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Submitted</span>
+          </div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Railway barricade</p>
+          <div class="flex items-center gap-gutter-sm text-secondary-text">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">NTR-S-0014</span>
+            <span aria-hidden="true">•</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">11.6710° N</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0" aria-hidden="true">chevron_right</span>
+      </article>
+
+      <!-- Empty State -->
+      <div id="issues-empty" hidden class="rounded-lg bg-surface border border-outline-variant p-gutter-lg text-center flex flex-col items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[28px] text-secondary-text" aria-hidden="true">search_off</span>
+        <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No matching issues</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Try clearing your search or choosing another issue filter.</p>
+      </div>
+    </main>
+
+    <!-- Field Officer Bottom Navigation -->
+    <nav class="sticky bottom-0 z-40 bg-surface border-t border-outline-variant px-gutter-lg py-gutter-sm grid grid-cols-3 items-center" aria-label="Field Officer navigation">
+      <a href="#stretches" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Stretches</span>
+      </a>
+      <a href="#my-issues" class="flex flex-col items-center gap-1 py-1 text-primary">
+        <span class="w-14 h-8 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">warning</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-primary">My Issues</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.issue-chip');
+      var cards = document.querySelectorAll('.issue-card');
+      var empty = document.getElementById('issues-empty');
+      var countEl = document.getElementById('issue-count');
+      var search = document.getElementById('issue-search');
+      var active = 'all';
+
+      function filterIssues() {
+        var q = (search.value || '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var matchType = active === 'all' || card.getAttribute('data-type') === active;
+          var matchSearch = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+          var show = matchType && matchSearch;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        countEl.textContent = String(visible);
+        empty.hidden = visible > 0;
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          active = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            var sel = c === chip;
+            c.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            c.classList.toggle('bg-primary', sel);
+            c.classList.toggle('text-on-primary', sel);
+            c.classList.toggle('shadow-sm', sel);
+            c.classList.toggle('bg-surface', !sel);
+            c.classList.toggle('border', !sel);
+            c.classList.toggle('border-outline-variant', !sel);
+            c.classList.toggle('text-on-surface', !sel);
+            var chk = c.querySelector('.chip-check');
+            if (chk) chk.classList.toggle('hidden', !sel);
+          });
+          filterIssues();
+        });
+      });
+
+      search.addEventListener('input', filterIssues);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-gutter-lg">
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Profile</h1>
+    </header>
+
+    <!-- Main Profile Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Officer Identity Card -->
+      <section class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDx5xT1IdotBoyjITo0AozWMxILbWwVj75NE7pyYpR1-T9VRICRYj6QI8mfbWmSoUMZENOu1mg8rC4bzg9fB3aLCbZWH5_XnYBmJGTRa5wKiMvLpVmtiHn1qmTeqvYz9ycXqtGoF3uCYKls3IfowLUdWReFJ7PcNuHWRO-w9dS4wN9I92FGUwzbnavuODm_a4uKbdP29xZoyQDalahqQ34b4WTg3l0L7uIM_UDX3QtMUNq4pnvTkCRVkOPvw9cBUA" alt="Arjun Nair, Forest Field Officer" class="w-16 h-16 rounded-full object-cover border-2 border-primary-container shrink-0">
+        <div class="min-w-0 flex-1">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Arjun Nair</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">arjun.nair@forestdept.gov.in</p>
+          <span data-design-text-token="label-sm" class="inline-block mt-gutter-xs px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-headline text-label-sm">Field Officer</span>
+        </div>
+      </section>
+
+      <!-- Officer Details Card -->
+      <article class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Assignment details</h3>
+        <dl class="flex flex-col gap-gutter-sm">
+          <div class="flex justify-between gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Employee ID</dt>
+            <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface text-right">FD-NTR-1042</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Work email</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">arjun.nair@forestdept.gov.in</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Assigned role</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Field Officer</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Assigned stretches</dt>
+            <dd data-design-text-token="title-md" class="font-headline text-title-md text-primary text-right tabular-nums">4</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- Sign Out Action -->
+      <div class="mt-auto pt-gutter-md">
+        <button type="button" class="w-full min-h-[48px] px-gutter-xl rounded-full bg-error-container text-on-error-container border border-error/20 inline-flex items-center justify-center gap-gutter-sm active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Sign out</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Field Officer Bottom Navigation -->
+    <nav class="sticky bottom-0 z-40 bg-surface border-t border-outline-variant px-gutter-lg py-gutter-sm grid grid-cols-3 items-center" aria-label="Field Officer navigation">
+      <a href="#stretches" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Stretches</span>
+      </a>
+      <a href="#my-issues" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">My Issues</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-1 py-1 text-primary">
+        <span class="w-14 h-8 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">person</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-primary">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

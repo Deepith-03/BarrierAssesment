@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assigned Stretches — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-surface flex flex-col relative overflow-x-hidden shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Upper Map Section (~52% of viewport) -->
+    <section class="relative w-full h-[440px] bg-map-forest-base overflow-hidden shrink-0" aria-label="Assigned stretches terrain map">
+      <!-- Natural Green Forest Terrain & Contours SVG -->
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 393 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="393" height="440" fill="#D9F0C7"></rect>
+        <!-- Elevation contour bands -->
+        <path d="M-30,70 C40,30 130,90 210,45 C290,5 350,40 420,20 L420,440 L-30,440 Z" fill="#CEEBB9"></path>
+        <path d="M-20,150 C60,115 120,175 205,135 C290,95 340,145 415,115 L415,440 L-20,440 Z" fill="#C2E5AC"></path>
+        <path d="M180,220 C240,190 310,210 410,175 L410,440 L150,440 Z" fill="#B5DF9C"></path>
+        <path d="M260,310 C315,280 360,300 415,270 L415,440 L240,440 Z" fill="#A8D88E"></path>
+        <!-- Subtle contour lines -->
+        <path d="M-10,115 Q90,85 180,120 T395,95" fill="none" stroke="#B2DC9B" stroke-width="1.2"></path>
+        <path d="M-10,245 Q105,215 205,250 T400,225" fill="none" stroke="#A6D48C" stroke-width="1.2"></path>
+        <path d="M20,340 Q130,305 230,335 T395,315" fill="none" stroke="#9CCB82" stroke-width="1.2"></path>
+        <!-- Dashed forest patrol trails -->
+        <path d="M15,210 Q95,180 140,120 T260,40" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"></path>
+        <path d="M190,260 Q245,305 235,410" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"></path>
+        <!-- Winding forest river -->
+        <path d="M398,75 C355,100 375,145 330,175 C285,205 310,250 265,280 C220,310 215,355 170,390 L135,435" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" opacity="0.35"></path>
+        <path d="M398,75 C355,100 375,145 330,175 C285,205 310,250 265,280 C220,310 215,355 170,390 L135,435" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"></path>
+        <!-- Pine tree clusters -->
+        <g fill="#2E7D32">
+          <polygon points="48,265 42,279 54,279"></polygon><polygon points="48,272 40,287 56,287"></polygon>
+          <polygon points="72,254 67,266 77,266"></polygon><polygon points="72,260 65,273 79,273"></polygon>
+          <polygon points="245,70 239,83 251,83"></polygon><polygon points="245,77 237,90 253,90"></polygon>
+          <polygon points="262,58 257,70 267,70"></polygon><polygon points="262,64 255,76 269,76"></polygon>
+          <polygon points="315,212 310,224 320,224"></polygon><polygon points="315,218 308,230 322,230"></polygon>
+          <polygon points="329,205 325,215 333,215"></polygon><polygon points="329,210 323,221 335,221"></polygon>
+          <polygon points="205,315 200,327 210,327"></polygon><polygon points="205,321 198,333 212,333"></polygon>
+          <polygon points="285,368 280,380 290,380"></polygon><polygon points="285,374 278,386 292,386"></polygon>
+          <polygon points="300,378 296,389 304,389"></polygon><polygon points="300,383 294,394 306,394"></polygon>
+        </g>
+        <!-- Selected Stretch Route: White halo + Dashed Primary Blue -->
+        <path d="M62,328 C95,295 135,308 165,268 C195,228 245,245 275,198 C295,168 318,162 332,146" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M62,328 C95,295 135,308 165,268 C195,228 245,245 275,198 C295,168 318,162 332,146" fill="none" stroke="#0055FF" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="7 7"></path>
+        <!-- Start Marker -->
+        <circle cx="62" cy="328" r="10" fill="#FFFFFF"></circle>
+        <circle cx="62" cy="328" r="7" fill="#0055FF"></circle>
+        <!-- Mid Waypoint Marker -->
+        <circle cx="165" cy="268" r="6" fill="#FFFFFF" stroke="#0055FF" stroke-width="2.5"></circle>
+        <!-- End Pin Marker -->
+        <g transform="translate(332, 146)">
+          <path d="M0,0 C-7,-9 -11,-15 -11,-21 A11,11 0 1,1 11,-21 C11,-15 7,-9 0,0 Z" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></path>
+          <circle cx="0" cy="-21" r="4" fill="#FFFFFF"></circle>
+        </g>
+      </svg>
+
+      <!-- Floating Search Bar -->
+      <div class="relative z-20 px-page-margin pt-gutter-lg">
+        <label class="flex items-center gap-gutter-md w-full h-[48px] px-gutter-lg rounded-full bg-surface shadow-md border border-outline-variant/60">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">search</span>
+          <input id="stretch-search" type="search" placeholder="Search stretches" aria-label="Search stretches" class="w-full bg-transparent border-0 p-0 text-body-lg text-on-surface placeholder:text-secondary-text focus:ring-0 focus:outline-none">
+        </label>
+      </div>
+
+      <!-- Top-Left Compass Control -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reset map north" class="absolute top-[76px] left-4 z-20 w-10 h-10 rounded-full bg-surface shadow-md border border-outline-variant/60 flex flex-col items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="font-headline text-[9px] leading-none font-bold text-secondary">N</span>
+        <span class="material-symbols-outlined text-[16px] text-primary -mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+      </button>
+
+      <!-- Selected Stretch Callout Popup -->
+      <div class="absolute top-[200px] left-[72px] z-20 flex flex-col items-center">
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary shadow-lg">
+          <div class="w-7 h-7 rounded-sm bg-surface/15 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px] text-on-primary" aria-hidden="true">hiking</span>
+          </div>
+          <div class="leading-tight">
+            <p data-design-text-token="label-lg" class="font-headline text-label-lg text-on-primary whitespace-nowrap">North Boundary Sector</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary/90">NTR-S-0020</p>
+          </div>
+        </div>
+        <div class="w-3 h-3 bg-primary rotate-45 -mt-1.5"></div>
+      </div>
+
+      <!-- Right Side Map Controls -->
+      <div class="absolute right-4 bottom-12 z-20 flex flex-col items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Map layers" class="w-10 h-10 rounded-full bg-surface text-secondary shadow-md border border-outline-variant/60 flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Current location" class="w-10 h-10 rounded-full bg-surface text-secondary shadow-md border border-outline-variant/60 flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+        </button>
+        <div class="flex flex-col rounded-full bg-surface shadow-md border border-outline-variant/60 overflow-hidden">
+          <button type="button" aria-label="Zoom in" class="w-10 h-9 flex items-center justify-center text-secondary hover:bg-surface-container active:bg-surface-container-high border-b border-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </button>
+          <button type="button" aria-label="Zoom out" class="w-10 h-9 flex items-center justify-center text-secondary hover:bg-surface-container active:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Map Scale Indicator -->
+      <div class="absolute left-4 bottom-9 z-20 flex flex-col gap-0.5 pointer-events-none">
+        <div class="flex items-center justify-between w-[96px] font-label text-label-sm text-secondary">
+          <span data-design-text-token="label-sm">0</span>
+          <span data-design-text-token="label-sm">1 km</span>
+          <span data-design-text-token="label-sm">2 km</span>
+        </div>
+        <div class="w-[96px] h-1.5 border-l-2 border-r-2 border-b-2 border-secondary flex">
+          <div class="w-1/2 border-r border-secondary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Draggable White Bottom Sheet -->
+    <main class="relative z-30 -mt-6 flex-1 bg-surface rounded-t-xl shadow-xl px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-outline mx-auto mb-gutter-xs" aria-hidden="true"></div>
+
+      <!-- Heading & Count -->
+      <div class="flex items-center gap-gutter-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Assigned Stretches</h1>
+        <span id="stretch-count" data-design-text-token="label-md" class="inline-flex items-center justify-center min-w-6 h-[24px] px-gutter-sm rounded-full bg-primary-container text-primary font-headline text-label-md tabular-nums">2</span>
+      </div>
+
+      <!-- Horizontal Filter Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs no-scrollbar" role="tablist" aria-label="Filter stretches by status">
+        <button data-filter="all" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-pressed="true" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+        </button>
+        <button data-filter="not-started" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Not started</span>
+        </button>
+        <button data-filter="in-progress" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">In progress</span>
+        </button>
+        <button data-filter="submitted" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="chip-check material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Submitted</span>
+        </button>
+      </div>
+
+      <!-- Stretch Cards List -->
+      <div id="stretch-list" class="flex flex-col gap-gutter-md">
+        <!-- Card 1: In progress (65%) -->
+        <article data-status="in-progress" data-search="north boundary sector ntr-s-0020" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="stretch-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+          <!-- Circular Progress Indicator 65% -->
+          <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4"></circle>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#0055FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="44"></circle>
+            </svg>
+            <span data-design-text-token="label-md" class="absolute font-headline text-label-md text-on-surface tabular-nums">65%</span>
+          </div>
+
+          <!-- Stretch Info -->
+          <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-5 h-5 rounded-full bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">park</span>
+              </span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">North Boundary Sector</h2>
+            </div>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-0020</p>
+            <div class="flex items-center gap-gutter-sm text-on-surface-variant mt-0.5">
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">route</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">4.8 km</span>
+              </span>
+              <span class="text-outline" aria-hidden="true">|</span>
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">error_outline</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">3 issues</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="shrink-0 pl-gutter-sm border-l border-outline-variant">
+            <button type="button" class="inline-flex items-center gap-1 min-h-[38px] px-gutter-md rounded-full bg-primary-container text-on-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Resume</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2: Not started (0%) -->
+        <article data-status="not-started" data-search="east ridge perimeter ntr-s-009" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="stretch-card rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center gap-gutter-md">
+          <!-- Circular Progress Indicator 0% -->
+          <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4"></circle>
+            </svg>
+            <span data-design-text-token="label-md" class="absolute font-headline text-label-md text-on-surface tabular-nums">0%</span>
+          </div>
+
+          <!-- Stretch Info -->
+          <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-5 h-5 rounded-full bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">park</span>
+              </span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">East Ridge Perimeter</h2>
+            </div>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-009</p>
+            <div class="flex items-center gap-gutter-sm text-on-surface-variant mt-0.5">
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">route</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">3.2 km</span>
+              </span>
+              <span class="text-outline" aria-hidden="true">|</span>
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">error_outline</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">0 issues</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="shrink-0 pl-gutter-sm border-l border-outline-variant">
+            <button type="button" class="inline-flex items-center gap-1 min-h-[38px] px-gutter-md rounded-full bg-primary text-on-primary shadow-sm active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Start</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Empty state for Submitted filter -->
+        <div id="empty-state" hidden class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg text-center flex flex-col items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[28px] text-on-surface-variant" aria-hidden="true">assignment_turned_in</span>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No matching stretches</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Try another status filter or clear your search query.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Field Officer Bottom Navigation -->
+    <nav class="sticky bottom-0 z-40 bg-surface border-t border-outline-variant px-gutter-lg py-gutter-sm grid grid-cols-3 items-center" aria-label="Field Officer navigation">
+      <a href="#stretches" class="flex flex-col items-center gap-1 py-1 text-primary">
+        <span class="w-14 h-8 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">map</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-primary">Stretches</span>
+      </a>
+      <a href="#my-issues" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">My Issues</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.filter-chip');
+      var cards = document.querySelectorAll('.stretch-card');
+      var emptyState = document.getElementById('empty-state');
+      var countEl = document.getElementById('stretch-count');
+      var searchInput = document.getElementById('stretch-search');
+      var activeFilter = 'all';
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var statusMatch = activeFilter === 'all' || card.getAttribute('data-status') === activeFilter;
+          var searchMatch = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+          var show = statusMatch && searchMatch;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        countEl.textContent = String(visible);
+        emptyState.hidden = visible > 0;
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeFilter = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            var isSelected = c === chip;
+            c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            c.classList.toggle('bg-primary', isSelected);
+            c.classList.toggle('text-on-primary', isSelected);
+            c.classList.toggle('shadow-sm', isSelected);
+            c.classList.toggle('bg-surface', !isSelected);
+            c.classList.toggle('border', !isSelected);
+            c.classList.toggle('border-outline-variant', !isSelected);
+            c.classList.toggle('text-on-surface', !isSelected);
+            var check = c.querySelector('.chip-check');
+            if (check) check.classList.toggle('hidden', !isSelected);
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

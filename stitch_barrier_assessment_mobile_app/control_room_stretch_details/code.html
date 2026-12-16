@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Room — Stretch Details — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Stretch Register" class="w-10 h-10 rounded-full bg-surface border border-outline-variant text-secondary flex items-center justify-center shrink-0 active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface truncate">North Boundary Sector</h1>
+          <div class="flex items-center gap-gutter-xs mt-0.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text">NTR-S-0020 • 4.8 km</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-headline text-label-sm shrink-0">In progress</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="min-h-9 px-gutter-md rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+        <span data-design-text-token="label-md" class="font-headline text-label-md">Export</span>
+      </button>
+    </header>
+
+    <!-- Main Monitoring Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+
+      <!-- Officer & Submission Metadata -->
+      <section class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Assigned officers</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Arjun Nair, Priya Menon</span>
+        </div>
+        <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Submission date</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right tabular-nums">Updated 16 Dec 2026</span>
+        </div>
+      </section>
+
+      <!-- 2x2 Compact Statistic Cards -->
+      <section class="grid grid-cols-2 gap-gutter-sm" aria-label="Stretch issue statistics">
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Gaps</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warning-container tabular-nums mt-0.5">1</p>
+          </div>
+          <span class="w-9 h-9 rounded-DEFAULT bg-issue-gap-container text-on-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">space_bar</span>
+          </span>
+        </article>
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Damage</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-issue-damage tabular-nums mt-0.5">1</p>
+          </div>
+          <span class="w-9 h-9 rounded-DEFAULT bg-issue-damage-container text-issue-damage flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+          </span>
+        </article>
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Breaches</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-error-container tabular-nums mt-0.5">1</p>
+          </div>
+          <span class="w-9 h-9 rounded-DEFAULT bg-issue-breach-container text-on-error-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dangerous</span>
+          </span>
+        </article>
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary-text">Total gap length</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums mt-0.5">16 m</p>
+          </div>
+          <span class="w-9 h-9 rounded-DEFAULT bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">straighten</span>
+          </span>
+        </article>
+      </section>
+
+      <!-- Large Interactive Natural-Green Map with Numbered Issue Markers -->
+      <section class="rounded-lg bg-surface p-gutter-sm border border-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+        <div class="relative w-full h-52 rounded-md overflow-hidden bg-map-forest-base">
+          <svg class="w-full h-full" viewBox="0 0 345 208" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="345" height="208" fill="#D9F0C7"></rect>
+            <path d="M-10,55 C60,30 140,70 220,40 C285,18 330,45 360,25 L360,208 L-10,208 Z" fill="#CEEBB9"></path>
+            <path d="M120,115 C195,92 270,128 360,102 L360,208 L100,208 Z" fill="#C2E5AC"></path>
+            <path d="M340,30 C295,65 270,110 225,155 L185,204" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round"></path>
+            <g fill="#2E7D32">
+              <polygon points="48,142 42,156 54,156"></polygon><polygon points="275,56 269,70 281,70"></polygon>
+            </g>
+            <!-- Stretch Route -->
+            <path d="M32,164 C85,138 130,148 165,112 C205,74 255,88 308,54" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+            <path d="M32,164 C85,138 130,148 165,112 C205,74 255,88 308,54" fill="none" stroke="#0055FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 5"></path>
+            <!-- Marker 1: Gap (Orange) -->
+            <g transform="translate(95, 138)">
+              <circle cx="0" cy="0" r="11" fill="#EA580C" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Plus Jakarta Sans">1</text>
+            </g>
+            <!-- Marker 2: Damage (Purple) -->
+            <g transform="translate(178, 102)">
+              <circle cx="0" cy="0" r="11" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Plus Jakarta Sans">2</text>
+            </g>
+            <!-- Marker 3: Breach (Red) -->
+            <g transform="translate(268, 76)">
+              <circle cx="0" cy="0" r="11" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Plus Jakarta Sans">3</text>
+            </g>
+          </svg>
+        </div>
+        <!-- Issue Color Legend -->
+        <div class="px-gutter-xs flex items-center justify-between">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-issue-gap"></span><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Gap</span></span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-issue-damage"></span><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Damage</span></span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-issue-breach"></span><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Breach</span></span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-issue-other"></span><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Other</span></span>
+        </div>
+      </section>
+
+      <!-- Expandable Card: Barricade Details -->
+      <details open class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm group">
+        <summary class="flex items-center justify-between cursor-pointer list-none">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Barricade &amp; repair details</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-1 text-primary font-headline text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+              <span data-design-text-token="label-md">Edit</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-secondary-text" aria-hidden="true">expand_more</span>
+          </div>
+        </summary>
+        <dl class="mt-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex justify-between gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Barricade types</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Railway barricade, EPT</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Construction years</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right tabular-nums">2019, 2020, 2022</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Repairs undertaken</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">Yes — EPT desilting (2025)</dd>
+          </div>
+          <div class="flex justify-between gap-gutter-md border-t border-outline-variant pt-gutter-sm">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Barrier done by</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">NTR</dd>
+          </div>
+        </dl>
+      </details>
+
+      <!-- Expandable Card: Recorded Issues -->
+      <details open class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm">
+        <summary class="flex items-center justify-between cursor-pointer list-none">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recorded issues (3)</h2>
+          <span class="material-symbols-outlined text-[20px] text-secondary-text" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="mt-gutter-md flex flex-col gap-gutter-md">
+          <!-- Issue 1 -->
+          <article class="rounded-DEFAULT bg-surface-container-low p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPxM55ZmGhUhEqdkjMivKua6vb3BwbXEq9hbNwrzDd_H_uOHqB-hiVjK1EmECwqex7qgMhKGx_UFIXoOcEZtGLSFzXQLtHEhR-vNd195ToyhdTDZnRWfKDAO7l8DKYc9I4fVKzJzd0--bhTgtbA3TatVwzLLs9EgYLSQEkygkQqAkaAI7mfiQTefoiVAXgDH7VG2uF-QJojhZuz5ueD_ESpf8brg-EH6sy_3xIXWUjvE0TDwDL5tgYCdii_FxL7A" alt="Issue 1 Gap" class="w-16 h-16 rounded-sm object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-gap-container text-on-warning-container font-headline text-label-sm">1. Gap • 12 m</span>
+                  <button type="button" class="text-primary font-headline text-label-sm">Edit</button>
+                </div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-1 tabular-nums">11.6854° N, 76.1320° E</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface mt-1">Weld 12m replacement steel rail beam at Sector 4.</p>
+              </div>
+            </div>
+          </article>
+          <!-- Issue 2 -->
+          <article class="rounded-DEFAULT bg-surface-container-low p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBct9ce4y3usCu50y4Vu1f8A8C8-icXanUMkqa_IriRLaTMs_9LqNWpx2qRQ5-Ic00tJKixG1O59SSVLr5LzbDY9OG-lpoxr4YPxdiQV08KGauh69HBHaRYdN_H8t-vs9iZFAmAxVAkv9EH-UzoOMvLCp4L6gaB3Lu45iHjZp3ZLRRlEAFytVREevL0KrhV2bNTa9r5oUnP8LOIlN-rClGXxFTVg4xkhlwVn0eSxZKlyuqdKOH2wfe4UybcsOY" alt="Issue 2 Damage" class="w-16 h-16 rounded-sm object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-damage-container text-issue-damage font-headline text-label-sm">2. Damage</span>
+                  <button type="button" class="text-primary font-headline text-label-sm">Edit</button>
+                </div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-1 tabular-nums">11.6891° N, 76.1368° E</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface mt-1">Replace leaning insulator post and tension wire.</p>
+              </div>
+            </div>
+          </article>
+          <!-- Issue 3 -->
+          <article class="rounded-DEFAULT bg-surface-container-low p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLul72yMf-RbQEJ70a0BU3CDjVo4PT_uZWY39WsRylsJejQsDg8jMtaVyQShDaj2L0BwuX3v5tAKg95v1TDXJqo7jKwboh6wgaAoXxBCtx5Kk_easkDj4Wsg1lJRg73BN4fJ3D8Ur4nVwTkNyjtEXY5ngVbTyNn7VS_5CLspSF2EmHyjpFa5rAI_kDKthuhIkG2ZKh-0kNKeiHl3L_rKuhpRnTcAorl8AoNd6Z6FKigFT_ig6Zh9EOg_KU" alt="Issue 3 Breach" class="w-16 h-16 rounded-sm object-cover shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-issue-breach-container text-on-error-container font-headline text-label-sm">3. Breach • 4 m</span>
+                  <button type="button" class="text-primary font-headline text-label-sm">Edit</button>
+                </div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-1 tabular-nums">11.6912° N, 76.1401° E</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface mt-1">Re-excavate 4m collapsed trench wall and compact embankment.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </details>
+    </main>
+
+    <!-- Control Room Bottom Navigation (4 Tabs) -->
+    <nav class="sticky bottom-0 z-40 bg-surface border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-4 items-center" aria-label="Control Room navigation">
+      <a href="#stretches" class="flex flex-col items-center gap-1 py-1 text-primary">
+        <span class="w-14 h-8 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">map</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-primary">Stretches</span>
+      </a>
+      <a href="#submissions" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_turned_in</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Submissions</span>
+      </a>
+      <a href="#users" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Users</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+        <span class="w-14 h-8 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

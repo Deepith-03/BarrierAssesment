@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Assessment — Issues — Barrier Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0055FF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEBFF',
+        'on-primary-container': '#0039B3',
+        'secondary': '#101D40',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E8ECF6',
+        'on-secondary-container': '#101D40',
+        'background': '#F5F7FB',
+        'on-background': '#101D40',
+        'surface': '#FFFFFF',
+        'on-surface': '#101D40',
+        'surface-container-low': '#F5F7FB',
+        'surface-container': '#EFF3FA',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#505F76',
+        'secondary-text': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#101D40',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#93000B',
+        'issue-gap': '#EA580C',
+        'issue-gap-container': '#FFEDD5',
+        'issue-damage': '#7C3AED',
+        'issue-damage-container': '#EDE9FE',
+        'issue-breach': '#DC2626',
+        'issue-breach-container': '#FEE2E2',
+        'issue-other': '#64748B',
+        'issue-other-container': '#F1F5F9',
+        'map-forest-base': '#D9F0C7',
+        'map-forest-mid': '#C2E5AC',
+        'map-forest-deep': '#A8D88E',
+        'map-forest-tree': '#2E7D32',
+        'map-water': '#7DD3FC',
+        'map-water-deep': '#38BDF8',
+        'map-trail': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[393px] mx-auto bg-background flex flex-col shadow-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Assigned Stretches" class="w-10 h-10 rounded-full bg-surface border border-outline-variant text-secondary flex items-center justify-center active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Active Assessment</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">North Boundary Sector</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary bg-primary-container px-gutter-sm py-0.5 rounded-full">NTR-S-0020</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text mt-0.5 tabular-nums">4.8 km</p>
+        </div>
+      </div>
+
+      <!-- Three-Step Progress Indicator -->
+      <nav aria-label="Assessment steps" class="grid grid-cols-3 items-center gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-headline text-label-sm flex items-center justify-center shrink-0">1</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md text-primary">Issues</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-headline text-label-sm flex items-center justify-center shrink-0">2</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Barricade</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-headline text-label-sm flex items-center justify-center shrink-0">3</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Submit</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Assessment Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-28">
+
+      <!-- Question Prompt -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Did you find any issues on this stretch?</h2>
+
+        <!-- Option 1: Yes, record issues (Selected) -->
+        <div id="opt-yes" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-primary-container/35 p-gutter-lg border-2 border-primary shadow-sm flex items-start gap-gutter-md cursor-pointer transition-colors duration-state-change ease-state-change">
+          <div class="w-11 h-11 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">report_problem</span>
+          </div>
+          <div class="flex-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Yes, record issues</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-0.5">Gap, damage, breach or other.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </div>
+
+        <!-- Option 2: No, barrier is intact -->
+        <div id="opt-no" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-surface p-gutter-lg border border-outline-variant shadow-sm flex items-start gap-gutter-md cursor-pointer transition-colors duration-state-change ease-state-change">
+          <div class="w-11 h-11 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+          </div>
+          <div class="flex-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No, barrier is intact</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-0.5">The whole stretch is in good condition.</p>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-outline" aria-hidden="true">radio_button_unchecked</span>
+        </div>
+      </section>
+
+      <!-- Recorded Issues List -->
+      <section id="issues-section" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recorded issues</h3>
+            <span data-design-text-token="label-md" class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-primary font-headline text-label-md tabular-nums">3</span>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-1 min-h-[36px] px-gutter-md rounded-full bg-primary-container text-on-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md" class="font-headline text-label-md">Add issue</span>
+          </button>
+        </div>
+
+        <!-- Issue 1 -->
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-10 h-10 rounded-md bg-issue-gap-container text-issue-gap flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">space_bar</span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gap</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text tabular-nums">12 m</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Railway barricade • 11.6854° N, 76.1320° E</p>
+            </div>
+          </div>
+          <button type="button" aria-label="Edit Gap issue" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </article>
+
+        <!-- Issue 2 -->
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-10 h-10 rounded-md bg-issue-damage-container text-issue-damage flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Damage</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Solar fence • 11.6891° N, 76.1368° E</p>
+            </div>
+          </div>
+          <button type="button" aria-label="Edit Damage issue" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </article>
+
+        <!-- Issue 3 -->
+        <article class="rounded-lg bg-surface p-gutter-md border border-outline-variant shadow-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-10 h-10 rounded-md bg-issue-breach-container text-issue-breach flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dangerous</span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Breach</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text tabular-nums">4 m</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Elephant-proof trench (EPT) • 11.6912° N, 76.1401° E</p>
+            </div>
+          </div>
+          <button type="button" aria-label="Edit Breach issue" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="sticky bottom-0 z-30 bg-surface border-t border-outline-variant px-page-margin py-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-full bg-primary text-on-primary shadow-md active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg" class="font-headline text-label-lg">Continue to barricade details</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

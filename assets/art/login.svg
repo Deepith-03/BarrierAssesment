@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 144" fill="none">
+        <rect width="360" height="144" rx="20" fill="#DCEBFF"></rect>
+        <path d="M0 112 C60 88 120 120 190 92 C255 66 310 96 360 76 L360 144 L0 144 Z" fill="#C2E5AC"></path>
+        <path d="M0 124 C75 104 140 132 220 110 C285 92 325 114 360 102 L360 144 L0 144 Z" fill="#A8D88E"></path>
+        <!-- Minimal Pine Trees -->
+        <g fill="#2E7D32">
+          <polygon points="58,72 48,96 68,96"></polygon><polygon points="58,84 44,108 72,108"></polygon>
+          <polygon points="84,82 76,102 92,102"></polygon><polygon points="84,92 74,112 94,112"></polygon>
+          <polygon points="274,64 264,88 284,88"></polygon><polygon points="274,76 260,100 288,100"></polygon>
+          <polygon points="304,76 296,96 312,96"></polygon><polygon points="304,86 294,106 314,106"></polygon>
+        </g>
+        <!-- Barricade Route Line -->
+        <path d="M40 128 C110 112 150 122 210 108 C265 96 300 108 332 98" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M40 128 C110 112 150 122 210 108 C265 96 300 108 332 98" stroke="#0055FF" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"></path>
+        <circle cx="40" cy="128" r="5" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+        <circle cx="332" cy="98" r="5" fill="#0055FF" stroke="#FFFFFF" stroke-width="2"></circle>
+      </svg>
