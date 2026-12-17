@@ -15,13 +15,13 @@ class _MyIssues extends ConsumerState<MyIssues> {
       for (final s in all)
         for (final i in s.issues)
           if ((filter == 'All' || i.category == filter) &&
-              '${s.name} ${s.code} ${i.category} ${i.barrier} ${i.position}'
+              '${s.name} ${s.code} ${i.category} ${i.displayType} ${i.displayBarrier} ${i.position}'
                   .toLowerCase()
                   .contains(query.toLowerCase()))
             (s, i),
     ];
     return Screen(
-      'My Issues   ${items.length}',
+      'My Issues',
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -82,7 +82,34 @@ class _MyIssues extends ConsumerState<MyIssues> {
                                 ),
                                 child: Row(
                                   children: [
-                                    issuePhoto(c, i, height: 78, width: 70),
+                                    Stack(
+                                      children: [
+                                        issuePhoto(c, i, height: 78, width: 70),
+                                        Positioned(
+                                          top: 3,
+                                          left: 3,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: categoryStyle(i.category)
+                                                  .$1,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 1.5,
+                                              ),
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(3),
+                                              child: CategoryIcon(
+                                                i.category,
+                                                color: Colors.white,
+                                                size: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
@@ -90,15 +117,25 @@ class _MyIssues extends ConsumerState<MyIssues> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           title(i.title),
-                                          Text(
-                                            s.status,
-                                            style: TextStyle(
-                                              color: s.submitted.isEmpty
-                                                  ? blue
-                                                  : Colors.green.shade800,
-                                            ),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                statusStyle(s.status).$2,
+                                                size: 14,
+                                                color: statusStyle(s.status).$1,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Flexible(
+                                                child: Text(
+                                                  s.status,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          Text(i.barrier),
+                                          Text(i.displayBarrier),
                                           Text(
                                             '${s.code} • ${i.position.split(',').first}',
                                             style: mono,
@@ -120,6 +157,7 @@ class _MyIssues extends ConsumerState<MyIssues> {
         ],
       ),
       tab: 1,
+      count: items.length,
     );
   }
 }
@@ -152,7 +190,7 @@ class IssueDetails extends StatelessWidget {
       Panel([
         title('Assessment details'),
         info('Associated stretch', '${s.name} (${s.code})'),
-        info('Barricade type', i.barrier),
+        info('Barricade type', i.displayBarrier),
         if (i.length > 0) info('Length', '${i.length} m'),
         info('GPS coordinates', i.position),
       ]),
@@ -162,22 +200,7 @@ class IssueDetails extends StatelessWidget {
         SizedBox(
           height: 145,
           width: double.infinity,
-          child: InteractiveMap(
-            (layers) => Stack(
-              fit: StackFit.expand,
-              children: [
-                terrain(),
-                if (layers)
-                  Center(
-                    child: Icon(
-                      Icons.location_pin,
-                      color: colors[categories.indexOf(i.category)],
-                      size: 36,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          child: InteractiveMap((layers) => routePreview(s, layers, only: i)),
         ),
       ]),
       Panel([title('Suggested remedial measure'), Text(i.measure)]),

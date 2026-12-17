@@ -46,6 +46,8 @@ class ControlDetails extends ConsumerWidget {
     int? index,
   ]) async {
     final issue = index == null ? null : s.issues[index];
+    var customType = issue?.customType ?? '',
+        customBarrier = issue?.customBarrier ?? '';
     var measure = issue?.measure ?? s.repair,
         owner = s.owner,
         repairs = s.repairs;
@@ -107,6 +109,28 @@ class ControlDetails extends ConsumerWidget {
                       onChanged: (v) => refresh(() => repairs = v),
                     ),
                   ],
+                  if (issue?.category == 'Other')
+                    TextFormField(
+                      initialValue: customType,
+                      decoration: const InputDecoration(
+                        labelText: 'Specify issue type',
+                      ),
+                      onChanged: (v) => customType = v.trim(),
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? 'Specify issue type'
+                          : null,
+                    ),
+                  if (issue != null && issue.barrier == barriers.last)
+                    TextFormField(
+                      initialValue: customBarrier,
+                      decoration: const InputDecoration(
+                        labelText: 'Specify barricade type',
+                      ),
+                      onChanged: (v) => customBarrier = v.trim(),
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? 'Specify barricade type'
+                          : null,
+                    ),
                   if (issue != null || repairs)
                     TextFormField(
                       initialValue: measure,
@@ -145,6 +169,8 @@ class ControlDetails extends ConsumerWidget {
                           issue.length,
                           issue.photo,
                           issue.date,
+                          customType: customType,
+                          customBarrier: customBarrier,
                         );
                       }
                     });
@@ -175,8 +201,9 @@ class ControlDetails extends ConsumerWidget {
         for (final i in s.issues)
           {
             'category': i.category,
+            if (i.customType.isNotEmpty) 'customType': i.customType,
             'position': i.position,
-            'barrier': i.barrier,
+            'barrier': i.displayBarrier,
             'length': i.length,
             'measure': i.measure,
           },
@@ -211,10 +238,11 @@ class ControlDetails extends ConsumerWidget {
     final issueCards = [
       for (final (i, issue) in s.issues.indexed)
         ExpansionTile(
+          leading: CategoryIcon(issue.category),
           title: Text('${i + 1}. ${issue.title}'),
           subtitle: Text(issue.position, style: mono),
           children: [
-            Text(issue.barrier),
+            Text(issue.displayBarrier),
             Text(issue.measure),
             photo(issue.photo, height: 100),
             if (editable)
@@ -268,10 +296,18 @@ class ControlDetails extends ConsumerWidget {
           ]),
           if (!review)
             Panel([
-              for (final type in categories.take(3))
-                info(
-                  type,
-                  '${s.issues.where((i) => i.category == type).length}',
+              for (final type in categories)
+                Row(
+                  children: [
+                    CategoryIcon(type),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: info(
+                        type,
+                        '${s.issues.where((i) => i.category == type).length}',
+                      ),
+                    ),
+                  ],
                 ),
               info('Total gap length', '${lengthOf(s)} m'),
             ]),
@@ -279,18 +315,24 @@ class ControlDetails extends ConsumerWidget {
             borderRadius: BorderRadius.circular(16),
             child: SizedBox(
               height: 200,
-              child: InteractiveMap(
-                (layers) => routePreview(layers ? s.issues : const []),
-              ),
+              child: InteractiveMap((layers) => routePreview(s, layers)),
             ),
           ),
           if (review)
             Panel([
               info('Total issues', '${s.issues.length}'),
-              for (final type in ['Gap', 'Damage'])
-                info(
-                  type,
-                  '${s.issues.where((i) => i.category == type).length}',
+              for (final type in categories)
+                Row(
+                  children: [
+                    CategoryIcon(type),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: info(
+                        type,
+                        '${s.issues.where((i) => i.category == type).length}',
+                      ),
+                    ),
+                  ],
                 ),
               info('Gap length', '${lengthOf(s)} m'),
               ...issueCards,

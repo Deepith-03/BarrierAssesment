@@ -7,7 +7,7 @@ void main() {
     await t.pump();
     // A visible stretch marker has an intentional continuous pulse.
     await t.pump(const Duration(milliseconds: 450));
-    if (find.byType(StretchMarkers).evaluate().isEmpty) await t.pumpAndSettle();
+    if (find.byType(InteractiveMap).evaluate().isEmpty) await t.pumpAndSettle();
   }
 
   Future<void> boot(WidgetTester t) async {
@@ -50,6 +50,36 @@ void main() {
       final transform = t
           .widget<InteractiveViewer>(viewer)
           .transformationController!;
+      final east = repo.stretches.firstWhere((s) => s.code == 'NTR-S-009');
+      final path = stretchPaths(east, repo.stretches).single;
+      final scene = t.getRect(find.byType(StretchMarkers));
+      final expected = Offset(
+        scene.left + scene.width * path[1].dx,
+        scene.top + scene.height * path[1].dy,
+      );
+      expect(
+        (t.getCenter(find.byKey(ValueKey('marker-${east.code}'))) - expected)
+            .distance,
+        lessThan(.01),
+      );
+      final marker = find.byKey(const ValueKey('marker-NTR-S-009'));
+      await t.tap(marker);
+      await settle(t);
+      expect(find.text('NTR-S-009 · 3.2 km'), findsOneWidget);
+      await t.tapAt(t.getTopLeft(viewer) + const Offset(180, 90));
+      await settle(t);
+      expect(find.text('NTR-S-009 · 3.2 km'), findsNothing);
+      final sheet = t
+          .widget<DraggableScrollableSheet>(
+            find.byType(DraggableScrollableSheet),
+          )
+          .controller!;
+      final height = t.getSize(viewer).height;
+      sheet.jumpTo(.65);
+      await settle(t);
+      expect(t.getSize(viewer).height, lessThan(height));
+      sheet.jumpTo(.54);
+      await settle(t);
       final initial = transform.value.clone();
       final origin = t.getTopLeft(viewer) + const Offset(160, 160);
       await t.dragFrom(origin, const Offset(32, 28));
@@ -72,6 +102,10 @@ void main() {
       expect(find.byTooltip('Zoom in').hitTestable(), findsNothing);
       await t.tap(find.byTooltip('Map controls'));
       await settle(t);
+      expect(
+        t.getCenter(find.byTooltip('Zoom in')).dy,
+        greaterThan(t.getCenter(find.byTooltip('Map controls')).dy),
+      );
       await t.tap(find.byTooltip('Recenter'));
       await settle(t);
       expect(transform.value.getMaxScaleOnAxis(), closeTo(1.25, .001));
@@ -94,6 +128,54 @@ void main() {
     },
   );
 
+  testWidgets('Other fields validate and retain their custom descriptions', (
+    t,
+  ) async {
+    await boot(t);
+    await login(t);
+    await tap(t, 'Resume');
+    await tap(t, 'Add issue');
+    await tap(t, 'Other');
+    await tap(t, 'Barricade type');
+    await tap(t, 'Any other type');
+    // InputDecorator exposes the label even when its field is empty.
+    Finder input(String label) => find.ancestor(
+      of: find.text(label).first,
+      matching: find.byType(TextFormField),
+    );
+    await t.enterText(input('Specify issue type'), '  ');
+    await tap(t, 'Save issue');
+    expect(
+      t.state<FormFieldState<String>>(input('Specify issue type')).hasError,
+      isTrue,
+    );
+    expect(
+      t.state<FormFieldState<String>>(input('Specify barricade type')).hasError,
+      isTrue,
+    );
+    await t.enterText(input('Specify issue type'), 'Loose footing');
+    await t.enterText(input('Specify barricade type'), 'Timber rail');
+    await tap(t, 'Capture mock location');
+    await tap(t, 'Demo capture');
+    final measure = find.byType(TextFormField).last;
+    await t.ensureVisible(measure);
+    await t.enterText(measure, 'Secure footing');
+    await tap(t, 'Save issue');
+    final saved = ProviderScope.containerOf(t.element(find.byType(BarrierApp)))
+        .read(repository)
+        .stretches
+        .first
+        .issues
+        .last;
+    expect(saved.category, 'Other');
+    expect(saved.title, 'Loose footing');
+    expect(saved.barrier, barriers.last);
+    expect(saved.displayBarrier, 'Timber rail');
+    expect(
+      find.byWidgetPredicate((w) => w is CategoryIcon && w.category == 'Other'),
+      findsOneWidget,
+    );
+  });
   for (final size in [
     const Size(320, 640),
     const Size(393, 852),
@@ -289,7 +371,10 @@ void main() {
       await tap(t, 'My Issues');
       await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
       await settle(t);
-      expect(find.text('My Issues   2'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('2')),
+        findsOneWidget,
+      );
       await tap(t, 'Railway barricade');
       expect(find.text('Issue Details'), findsOneWidget);
       await tap(t, 'Profile');

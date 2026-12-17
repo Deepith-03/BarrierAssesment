@@ -10,6 +10,8 @@ void main() {
     expect(stretch.name, 'South Creek');
     expect(stretch.code, 'NTR-S-0025');
     expect(stretch.km, '1.1 km');
+    expect(stretch.geometry.single.length, 2);
+    expect(stretch.geometry.single.first.$1, stretch.geometry.single.last.$1);
   });
   test('KML import rejects absent or invalid line geometry', () {
     for (final body in [

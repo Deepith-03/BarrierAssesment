@@ -15,6 +15,7 @@ Stretch parseRoute(String filename, String source) {
   }
   Iterable<XmlElement> descendants(XmlNode n, String name) =>
       n.descendants.whereType<XmlElement>().where((e) => e.name.local == name);
+  final geometry = <List<(double, double)>>[];
   var distance = 0.0, lines = 0;
   for (final line in descendants(doc, 'LineString')) {
     final value =
@@ -36,6 +37,7 @@ Stretch parseRoute(String filename, String source) {
     if (points.length < 2) {
       throw const FormatException('Route needs at least two points');
     }
+    geometry.add(points);
     lines++;
     for (var i = 1; i < points.length; i++) {
       final (x, y) = points[i - 1];
@@ -66,6 +68,7 @@ Stretch parseRoute(String filename, String source) {
     '${distance.toStringAsFixed(1)} km',
     0,
     [],
+    geometry: geometry,
   );
 }
 

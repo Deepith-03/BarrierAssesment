@@ -21,6 +21,10 @@ const coordinates = [
 
 class Issue {
   final String category, barrier, position, measure, date;
+  final String customType, customBarrier;
+  String get displayBarrier => customBarrier.isEmpty ? barrier : customBarrier;
+  String get displayType =>
+      category == 'Other' && customType.isNotEmpty ? customType : category;
   final double length;
   final int photo;
   const Issue(
@@ -30,11 +34,13 @@ class Issue {
     this.measure,
     this.length,
     this.photo,
-    this.date,
-  );
+    this.date, {
+    this.customType = '',
+    this.customBarrier = '',
+  });
   String get title => length == 0
-      ? category
-      : '$category • ${length.toString().replaceFirst(RegExp(r'\.0$'), '')} m';
+      ? displayType
+      : '$displayType • ${length.toString().replaceFirst(RegExp(r'\.0$'), '')} m';
 }
 
 String today() {
@@ -45,6 +51,7 @@ String today() {
 class Stretch {
   final String name, code, km;
   final List<Issue> issues;
+  final List<List<(double, double)>> geometry;
   int progress;
   String submitted, owner = 'NTR', repair = '';
   String decision = '', submitter = 'Arjun Nair';
@@ -58,6 +65,7 @@ class Stretch {
     this.progress,
     this.issues, {
     this.submitted = '',
+    this.geometry = const [],
   }) {
     found = progress == 0 ? null : issues.isNotEmpty;
   }

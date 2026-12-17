@@ -7,6 +7,13 @@ class Home extends ConsumerStatefulWidget {
 }
 
 class _Home extends ConsumerState<Home> {
+  final sheet = DraggableScrollableController();
+  @override
+  void dispose() {
+    sheet.dispose();
+    super.dispose();
+  }
+
   String query = '', filter = 'All';
   int selected = 0;
 
@@ -36,36 +43,57 @@ class _Home extends ConsumerState<Home> {
         child: LayoutBuilder(
           builder: (c, box) => Stack(
             children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: box.maxHeight * .69,
+              ListenableBuilder(
+                listenable: sheet,
+                builder: (c, map) => Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height:
+                      box.maxHeight *
+                      (1 - (sheet.isAttached ? sheet.size : .48)),
+                  child: map!,
+                ),
                 child: InteractiveMap(
                   (layers) => Stack(
                     fit: StackFit.expand,
-                    children: [
-                      routePreview(layers ? s.issues : const []),
-                      if (layers)
-                        Align(
-                          alignment: const Alignment(-.25, -.04),
-                          child: Chip(
-                            avatar: const Icon(Icons.hiking, color: blue),
-                            label: Text(s.name),
-                          ),
-                        ),
-                    ],
+                    children: [routePreview(s, layers, details: true)],
                   ),
-                  toolbarTop: 72,
+                  toolbarTop: 68,
+                  legend: mapLegend([
+                    ...categories.take(3),
+                    if (s.issues.any((i) => i.category == 'Other')) 'Other',
+                  ]),
                 ),
               ),
-              const Positioned(
-                top: 72,
-                left: 12,
-                child: IgnorePointer(
-                  child: CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.explore, color: blue),
+              ListenableBuilder(
+                listenable: sheet,
+                builder: (c, child) => Positioned(
+                  bottom:
+                      box.maxHeight * (sheet.isAttached ? sheet.size : .48) + 4,
+                  left: 8,
+                  right: 58,
+                  child: IgnorePointer(
+                    child: Align(alignment: Alignment.bottomLeft, child: child),
+                  ),
+                ),
+                child: Material(
+                  color: Colors.white.withValues(alpha: .92),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      s.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -85,9 +113,12 @@ class _Home extends ConsumerState<Home> {
                 ),
               ),
               DraggableScrollableSheet(
+                controller: sheet,
+                snap: true,
+                snapSizes: const [.48],
                 minChildSize: .32,
                 initialChildSize: .48,
-                maxChildSize: .85,
+                maxChildSize: (1 - 174 / box.maxHeight).clamp(.48, .85),
                 builder: (c, controller) => Material(
                   color: ground,
                   borderRadius: const BorderRadius.vertical(
@@ -111,7 +142,7 @@ class _Home extends ConsumerState<Home> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            title('Assigned Stretches   ${items.length}'),
+                            countedTitle('Assigned Stretches', items.length),
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: chips(
@@ -147,6 +178,33 @@ class _Home extends ConsumerState<Home> {
                                 );
                               }
 
+                              final cardAction = TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  backgroundColor: x.progress == 0
+                                      ? blue
+                                      : const Color(0xffe1eeff),
+                                  foregroundColor: x.progress == 0
+                                      ? Colors.white
+                                      : blue,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                                icon: Icon(
+                                  x.submitted.isEmpty
+                                      ? Icons.play_arrow
+                                      : Icons.visibility_outlined,
+                                  size: 16,
+                                ),
+                                onPressed: open,
+                                label: Text(
+                                  x.submitted.isNotEmpty
+                                      ? 'View'
+                                      : x.progress == 0
+                                      ? 'Start'
+                                      : 'Resume',
+                                ),
+                              );
                               return listEntrance(
                                 c,
                                 index,
@@ -175,6 +233,9 @@ class _Home extends ConsumerState<Home> {
                                                       builder: (_, v, _) =>
                                                           CircularProgressIndicator(
                                                             value: v,
+                                                            strokeWidth: 5,
+                                                            strokeCap:
+                                                                StrokeCap.round,
                                                             backgroundColor:
                                                                 line,
                                                           ),
@@ -182,7 +243,9 @@ class _Home extends ConsumerState<Home> {
                                               ),
                                               Text(
                                                 '${x.progress}%',
-                                                style: mono,
+                                                style: mono.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -193,29 +256,36 @@ class _Home extends ConsumerState<Home> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text(
-                                                x.name,
-                                                style: heading.copyWith(
-                                                  fontSize: 15,
-                                                ),
+                                              Row(
+                                                children: [
+                                                  const Icon(
+                                                    Icons.forest,
+                                                    size: 16,
+                                                    color: blue,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Expanded(
+                                                    child: Text(
+                                                      x.name,
+                                                      style: heading.copyWith(
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                               Text(x.code, style: mono),
-                                              Text(
-                                                '${x.km}   •   ${x.issues.length} issues',
-                                              ),
+                                              metrics(x),
+                                              if (box.maxWidth < 380)
+                                                Align(
+                                                  alignment:
+                                                      Alignment.centerRight,
+                                                  child: cardAction,
+                                                ),
                                             ],
                                           ),
                                         ),
-                                        TextButton(
-                                          onPressed: open,
-                                          child: Text(
-                                            x.submitted.isNotEmpty
-                                                ? 'View'
-                                                : x.progress == 0
-                                                ? 'Start'
-                                                : 'Resume',
-                                          ),
-                                        ),
+                                        if (box.maxWidth >= 380) cardAction,
                                       ],
                                     ),
                                   ),

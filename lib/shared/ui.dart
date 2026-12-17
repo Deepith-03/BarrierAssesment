@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repository.dart';
+import 'interactive_map.dart';
 
 export 'package:material_ui/material_ui.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,18 +30,62 @@ const mono = TextStyle(
   fontSize: 12,
   color: Color(0xff505f76),
 );
-const colors = [
-  Color(0xffc24c08),
-  Color(0xff773ad1),
-  Color(0xffc12b32),
-  Color(0xff5d6c80),
-];
-const glyphs = [
-  Icons.space_bar,
-  Icons.bolt,
-  Icons.dangerous_outlined,
-  Icons.more_horiz,
-];
+(Color, IconData) categoryStyle(String category) => switch (category) {
+  'Gap' => (const Color(0xffc66a13), Icons.fence),
+  'Damage' => (const Color(0xff8545c7), Icons.warning_amber_rounded),
+  'Breach' => (const Color(0xffdc2626), Icons.gpp_maybe_outlined),
+  _ => (const Color(0xff59697e), Icons.more_horiz),
+};
+
+class CategoryIcon extends StatelessWidget {
+  final String category;
+  final Color? color;
+  final double size;
+  const CategoryIcon(this.category, {super.key, this.color, this.size = 20});
+  @override
+  Widget build(BuildContext context) {
+    final style = categoryStyle(category);
+    return Icon(style.$2, color: color ?? style.$1, size: size);
+  }
+}
+
+String issueCount(int n) => '$n ${n == 1 ? 'issue' : 'issues'}';
+Widget countedTitle(String label, int count) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Flexible(child: title(label)),
+    const SizedBox(width: 6),
+    CircleAvatar(
+      radius: 13,
+      backgroundColor: const Color(0xffdfedff),
+      child: Text(
+        '$count',
+        style: const TextStyle(
+          color: blue,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  ],
+);
+Widget metrics(Stretch s) => Wrap(
+  spacing: 10,
+  children: [
+    for (final entry in [
+      (Icons.straighten, s.km),
+      (Icons.report_outlined, issueCount(s.issues.length)),
+    ])
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(entry.$1, size: 14, color: Colors.blueGrey),
+          const SizedBox(width: 4),
+          Flexible(child: Text(entry.$2, style: mono)),
+        ],
+      ),
+  ],
+);
 Duration motion(BuildContext c, [int ms = 200]) =>
     Duration(milliseconds: MediaQuery.disableAnimationsOf(c) ? 0 : ms);
 const systemBars = SystemUiOverlayStyle(
@@ -64,7 +109,7 @@ ThemeData theme() => ThemeData(
   scaffoldBackgroundColor: ground,
   chipTheme: ChipThemeData(
     shape: const StadiumBorder(),
-    selectedColor: const Color(0xffdcebff),
+    selectedColor: blue,
     backgroundColor: Colors.white,
     side: const BorderSide(color: line),
     checkmarkColor: blue,
@@ -116,6 +161,8 @@ class Panel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
+        elevation: 1,
+        shadowColor: const Color(0x220f2844),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: line),
@@ -174,6 +221,14 @@ Widget chips(
   children: [
     for (final v in options)
       ChoiceChip(
+        showCheckmark: false,
+        avatar: categories.contains(v)
+            ? CategoryIcon(
+                v,
+                color: selected == v ? Colors.white : null,
+                size: 17,
+              )
+            : null,
         chipAnimationStyle: ChipAnimationStyle(
           selectAnimation: const AnimationStyle(
             duration: Duration(milliseconds: 280),
@@ -187,7 +242,7 @@ Widget chips(
         label: AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeInOutCubic,
-          style: TextStyle(color: selected == v ? blue : navy),
+          style: TextStyle(color: selected == v ? Colors.white : navy),
           child: Text(v),
         ),
         selected: selected == v,
@@ -197,57 +252,72 @@ Widget chips(
       ),
   ],
 );
-Widget terrain({BoxFit fit = BoxFit.cover}) => SvgPicture.asset(
-  'assets/art/map.svg',
-  fit: fit,
-  semanticsLabel: 'Illustrative forest route',
-);
-Widget routePreview(List<Issue> issues) {
-  // The positions are illustrative offsets along the supplied Stitch route.
+Widget terrain({BoxFit fit = BoxFit.cover, bool overview = false}) =>
+    SvgPicture.asset(
+      overview ? 'assets/art/terrain.svg' : 'assets/art/map.svg',
+      fit: fit,
+      semanticsLabel: 'Illustrative forest route',
+    );
+Widget routePreview(
+  Stretch stretch,
+  bool layers, {
+  bool details = false,
+  Issue? only,
+}) {
+  if (stretch.geometry.isNotEmpty) {
+    return ImportedRoutePreview(stretch, layers, details, only);
+  }
+  // Sample locations on the cubic route in the 393 by 440 terrain artwork.
   const anchors = [
-    Offset(113, 307),
+    Offset(113, 304),
     Offset(201, 244),
     Offset(280, 190),
     Offset(156, 277),
   ];
-  return ClipRect(
-    child: FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(
-        width: 393,
-        height: 440,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            terrain(),
-            for (final (n, issue) in issues.indexed)
+  Offset position(Issue issue) {
+    final i = coordinates.indexOf(issue.position);
+    return anchors[(i < 0 ? stretch.issues.indexOf(issue) : i) %
+        anchors.length];
+  }
+
+  return LayoutBuilder(
+    builder: (context, box) {
+      // Fit the route itself in short viewports while terrain fills the frame.
+      final scale = box.maxWidth / 393;
+      final height = box.maxHeight;
+      final focus = only == null ? const Offset(196.5, 231) : position(only);
+      final sx = only == null ? scale : scale * 1.8;
+      final sy = (height / 300).clamp(.1, sx);
+      final offset = Offset(
+        box.maxWidth / 2 - focus.dx * sx,
+        height * .58 - focus.dy * sy,
+      );
+      Offset point(Issue i) {
+        final p = position(i);
+        return Offset(p.dx * sx, p.dy * sy) + offset;
+      }
+
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          terrain(overview: true),
+          Positioned(
+            left: offset.dx,
+            top: offset.dy,
+            width: 393 * sx,
+            height: 440 * sy,
+            child: terrain(fit: BoxFit.fill),
+          ),
+          if (layers)
+            for (final issue in only == null ? stretch.issues : [only])
               Positioned(
-                left: anchors[n % anchors.length].dx - 9,
-                top: anchors[n % anchors.length].dy - 9,
-                child: Semantics(
-                  label: '${issue.category} issue ${n + 1}',
-                  child: CircleAvatar(
-                    radius: 10,
-                    backgroundColor: Colors.white,
-                    child: CircleAvatar(
-                      radius: 8,
-                      backgroundColor:
-                          colors[categories.indexOf(issue.category)],
-                      child: Text(
-                        '${n + 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                left: point(issue).dx - 22,
+                top: point(issue).dy - 44,
+                child: IssuePin(issue, stretch, details: details),
               ),
-          ],
-        ),
-      ),
-    ),
+        ],
+      );
+    },
   );
 }
 
@@ -401,13 +471,14 @@ class Screen extends StatelessWidget {
   final Stretch? stretch;
   final Widget body;
   final Widget? footer;
-  final int? tab;
+  final int? tab, count;
   const Screen(
     this.name,
     this.body, {
     this.stretch,
     this.footer,
     this.tab,
+    this.count,
     super.key,
   });
   @override
@@ -417,7 +488,10 @@ class Screen extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (count != null)
+            countedTitle(name, count!)
+          else
+            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
           if (stretch != null) ...[
             Text(
               stretch!.name,
@@ -487,17 +561,9 @@ Widget progressSteps(int step) => Panel([
 ]);
 Widget issueTile(BuildContext c, Stretch s, Issue i) => ListTile(
   contentPadding: EdgeInsets.zero,
-  leading: CircleAvatar(
-    backgroundColor: colors[categories.indexOf(i.category)].withValues(
-      alpha: .12,
-    ),
-    child: Icon(
-      glyphs[categories.indexOf(i.category)],
-      color: colors[categories.indexOf(i.category)],
-    ),
-  ),
+  leading: CategoryIcon(i.category),
   title: Text(i.title),
-  subtitle: Text('${i.barrier} • ${i.position}'),
+  subtitle: Text('${i.displayBarrier} • ${i.position}'),
   trailing: const Icon(Icons.chevron_right),
   onTap: () => c.push('/home/stretch/${s.code}/issue/${s.issues.indexOf(i)}'),
 );

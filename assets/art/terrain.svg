@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 393 440">
+        <rect width="393" height="440" fill="#D9F0C7"></rect>
+        <!-- Elevation contour bands -->
+        <path d="M-30,70 C40,30 130,90 210,45 C290,5 350,40 420,20 L420,440 L-30,440 Z" fill="#CEEBB9"></path>
+        <path d="M-20,150 C60,115 120,175 205,135 C290,95 340,145 415,115 L415,440 L-20,440 Z" fill="#C2E5AC"></path>
+        <path d="M180,220 C240,190 310,210 410,175 L410,440 L150,440 Z" fill="#B5DF9C"></path>
+        <path d="M260,310 C315,280 360,300 415,270 L415,440 L240,440 Z" fill="#A8D88E"></path>
+        <!-- Subtle contour lines -->
+        <path d="M-10,115 Q90,85 180,120 T395,95" fill="none" stroke="#B2DC9B" stroke-width="1.2"></path>
+        <path d="M-10,245 Q105,215 205,250 T400,225" fill="none" stroke="#A6D48C" stroke-width="1.2"></path>
+        <path d="M20,340 Q130,305 230,335 T395,315" fill="none" stroke="#9CCB82" stroke-width="1.2"></path>
+        <!-- Dashed forest patrol trails -->
+        <path d="M15,210 Q95,180 140,120 T260,40" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"></path>
+        <path d="M190,260 Q245,305 235,410" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"></path>
+        <!-- Winding forest river -->
+        <path d="M398,75 C355,100 375,145 330,175 C285,205 310,250 265,280 C220,310 215,355 170,390 L135,435" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" opacity="0.35"></path>
+        <path d="M398,75 C355,100 375,145 330,175 C285,205 310,250 265,280 C220,310 215,355 170,390 L135,435" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"></path>
+        <!-- Pine tree clusters -->
+        <g fill="#2E7D32">
+          <polygon points="48,265 42,279 54,279"></polygon><polygon points="48,272 40,287 56,287"></polygon>
+          <polygon points="72,254 67,266 77,266"></polygon><polygon points="72,260 65,273 79,273"></polygon>
+          <polygon points="245,70 239,83 251,83"></polygon><polygon points="245,77 237,90 253,90"></polygon>
+          <polygon points="262,58 257,70 267,70"></polygon><polygon points="262,64 255,76 269,76"></polygon>
+          <polygon points="315,212 310,224 320,224"></polygon><polygon points="315,218 308,230 322,230"></polygon>
+          <polygon points="329,205 325,215 333,215"></polygon><polygon points="329,210 323,221 335,221"></polygon>
+          <polygon points="205,315 200,327 210,327"></polygon><polygon points="205,321 198,333 212,333"></polygon>
+          <polygon points="285,368 280,380 290,380"></polygon><polygon points="285,374 278,386 292,386"></polygon>
+          <polygon points="300,378 296,389 304,389"></polygon><polygon points="300,383 294,394 306,394"></polygon>
+        </g>
+        </svg>

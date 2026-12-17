@@ -55,6 +55,13 @@ class ControlHome extends ConsumerStatefulWidget {
 }
 
 class _ControlHome extends ConsumerState<ControlHome> {
+  final sheet = DraggableScrollableController();
+  @override
+  void dispose() {
+    sheet.dispose();
+    super.dispose();
+  }
+
   String filter = 'All', query = '';
   bool newest = true;
   Widget search(String hint) => TextField(
@@ -132,17 +139,31 @@ class _ControlHome extends ConsumerState<ControlHome> {
           0 => LayoutBuilder(
             builder: (c, b) => Stack(
               children: [
-                Positioned.fill(
-                  bottom: b.maxHeight * .30,
+                ListenableBuilder(
+                  listenable: sheet,
+                  builder: (c, map) => Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height:
+                        b.maxHeight *
+                        (1 - (sheet.isAttached ? sheet.size : .54)),
+                    child: map!,
+                  ),
                   child: InteractiveMap(
                     (layers) => Stack(
                       fit: StackFit.expand,
                       children: [
-                        terrain(),
+                        terrain(overview: true),
                         if (layers) StretchMarkers(r.stretches, stretches),
                       ],
                     ),
-                    toolbarTop: 72,
+                    toolbarTop: 68,
+                    legend: mapLegend(const [
+                      'In progress',
+                      'Submitted',
+                      'Not started',
+                    ], statuses: true),
                   ),
                 ),
                 Positioned(
@@ -152,9 +173,12 @@ class _ControlHome extends ConsumerState<ControlHome> {
                   child: search('Search stretches'),
                 ),
                 DraggableScrollableSheet(
+                  controller: sheet,
+                  snap: true,
+                  snapSizes: const [.54],
                   initialChildSize: .54,
                   minChildSize: .32,
-                  maxChildSize: .9,
+                  maxChildSize: (1 - 174 / b.maxHeight).clamp(.54, .85),
                   builder: (c, scroll) => Material(
                     color: ground,
                     borderRadius: const BorderRadius.vertical(
@@ -172,11 +196,22 @@ class _ControlHome extends ConsumerState<ControlHome> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Center(
+                                child: Container(
+                                  width: 40,
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: line,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                              ),
                               Row(
                                 children: [
                                   Expanded(
-                                    child: title(
-                                      'Stretch Register  ${stretches.length}',
+                                    child: countedTitle(
+                                      'Stretch Register',
+                                      stretches.length,
                                     ),
                                   ),
                                   TextButton.icon(
@@ -208,13 +243,15 @@ class _ControlHome extends ConsumerState<ControlHome> {
                                   ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     title: title(s.name),
-                                    subtitle: Text(
-                                      '${s.code} \u2022 ${s.km}',
-                                      style: mono,
-                                    ),
+                                    subtitle: Text(s.code, style: mono),
                                     trailing: TextButton(
                                       onPressed: () =>
                                           c.push('/control/stretch/${s.code}'),
+                                      style: TextButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xffeaf2ff,
+                                        ),
+                                      ),
                                       child: const Text('Open'),
                                     ),
                                   ),
@@ -224,7 +261,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                                         WrapCrossAlignment.center,
                                     children: [
                                       statusChip(s.status),
-                                      Text('${s.issues.length} issues'),
+                                      metrics(s),
                                     ],
                                   ),
                                   if (s.years.isNotEmpty)
@@ -254,7 +291,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                       Text('${s.code} • ${s.km}', style: mono),
                       title(s.name),
                       Text(
-                        '${s.issues.length} issues • Total gap: ${lengthOf(s)} m',
+                        '${issueCount(s.issues.length)} • Total gap: ${lengthOf(s)} m',
                       ),
                       if (s.issues.isNotEmpty)
                         Wrap(
@@ -263,6 +300,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                             for (final type in categories)
                               if (s.issues.any((i) => i.category == type))
                                 Chip(
+                                  avatar: CategoryIcon(type),
                                   label: Text(
                                     '${s.issues.where((i) => i.category == type).length} $type',
                                   ),

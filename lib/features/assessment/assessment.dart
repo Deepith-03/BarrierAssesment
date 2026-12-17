@@ -107,11 +107,24 @@ class _Record extends ConsumerState<RecordIssue> {
   final form = GlobalKey<FormState>();
   String category = 'Gap',
       barrier = barriers.first,
+      customBarrier = '',
+      customType = '',
       measure = '',
       length = '',
       gps = '';
   bool saved = false;
   int? image;
+  Widget customField(
+    String label,
+    String initial,
+    ValueChanged<String> change,
+  ) => TextFormField(
+    key: ValueKey(label),
+    initialValue: initial,
+    decoration: InputDecoration(labelText: label),
+    onChanged: change,
+    validator: (v) => (v ?? '').trim().isEmpty ? label : null,
+  );
   Future<void> gallery() async {
     final n = await showModalBottomSheet<int>(
       context: context,
@@ -156,15 +169,55 @@ class _Record extends ConsumerState<RecordIssue> {
               title('Issue type'),
               chips(categories, category, (v) => setState(() => category = v)),
               const SizedBox(height: 4),
-              DropdownButtonFormField<String>(
-                initialValue: barrier,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Barricade type'),
-                items: [
-                  for (final b in barriers)
-                    DropdownMenuItem(value: b, child: Text(b)),
-                ],
-                onChanged: (v) => setState(() => barrier = v!),
+              if (category == 'Other')
+                customField(
+                  'Specify issue type',
+                  customType,
+                  (v) => customType = v,
+                ),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: line),
+                ),
+                title: const Text('Barricade type'),
+                subtitle: Text(barrier),
+                trailing: const Icon(Icons.expand_more),
+                onTap: () async {
+                  final choice = await showModalBottomSheet<String>(
+                    context: c,
+                    showDragHandle: true,
+                    useSafeArea: true,
+                    builder: (sheet) => ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final option in barriers)
+                          ListTile(
+                            title: Text(option),
+                            selected: barrier == option,
+                            selectedTileColor: const Color(0xffeaf2ff),
+                            trailing: barrier == option
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () => Navigator.pop(sheet, option),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (mounted && choice != null) {
+                    setState(() => barrier = choice);
+                  }
+                },
+              ),
+              AnimatedSize(
+                duration: motion(c, 280),
+                child: barrier == barriers.last
+                    ? customField(
+                        'Specify barricade type',
+                        customBarrier,
+                        (v) => customBarrier = v,
+                      )
+                    : const SizedBox.shrink(),
               ),
               if (measured)
                 TextFormField(
@@ -260,6 +313,10 @@ class _Record extends ConsumerState<RecordIssue> {
                 measured ? double.parse(length) : 0,
                 image!,
                 today(),
+                customBarrier: barrier == barriers.last
+                    ? customBarrier.trim()
+                    : '',
+                customType: category == 'Other' ? customType.trim() : '',
               ),
             );
             widget.s.found = true;
@@ -488,7 +545,7 @@ class _Review extends ConsumerState<Review> {
         ]),
         Panel([
           title('Recorded issues (${s.issues.length})'),
-          for (final i in s.issues) Text(i.title),
+          for (final i in s.issues) issueTile(c, s, i),
           if (s.issues.isEmpty) const Text('Barrier is intact'),
           TextButton.icon(
             onPressed: () => c.go('/home/stretch/${s.code}/active'),
@@ -542,7 +599,7 @@ class Submitted extends StatelessWidget {
           height: 175,
           width: double.infinity,
           child: InteractiveMap(
-            (layers) => routePreview(layers ? s.issues : const []),
+            (layers) => routePreview(s, layers, details: true),
           ),
         ),
         Text(
