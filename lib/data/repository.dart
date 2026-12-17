@@ -136,9 +136,12 @@ class MockRepository extends ChangeNotifier {
             u.role == (role == 'Control Room' ? controlStaff : fieldStaff),
       )
       .firstOrNull;
-  List<Stretch> get assignedStretches => stretches
-      .where((s) => currentStaff?.assignments.contains(s.code) ?? false)
-      .toList();
+  List<Stretch> get assignedStretches {
+    final assigned = currentStaff?.assignments;
+    if (assigned == null) return [];
+    return stretches.where((s) => assigned.contains(s.code)).toList();
+  }
+
   void saveUser(Staff? previous, Staff next) {
     if (previous == null) {
       staff.add(next);

@@ -199,65 +199,70 @@ class _Home extends ConsumerState<Home> {
                         );
                       }
 
-                      return Panel([
-                        InkWell(
-                          onTap: () =>
-                              setState(() => selected = all.indexOf(x)),
-                          child: Row(
-                            children: [
-                              SizedBox.square(
-                                dimension: 48,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    SizedBox.expand(
-                                      child: TweenAnimationBuilder<double>(
-                                        duration: motion(c),
-                                        tween: Tween(
-                                          begin: 0,
-                                          end: x.progress / 100,
+                      return listEntrance(
+                        c,
+                        i - 1,
+                        Panel([
+                          InkWell(
+                            onTap: () =>
+                                setState(() => selected = all.indexOf(x)),
+                            child: Row(
+                              children: [
+                                SizedBox.square(
+                                  dimension: 48,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      SizedBox.expand(
+                                        child: TweenAnimationBuilder<double>(
+                                          duration: motion(c),
+                                          tween: Tween(
+                                            begin: 0,
+                                            end: x.progress / 100,
+                                          ),
+                                          builder: (_, v, _) =>
+                                              CircularProgressIndicator(
+                                                value: v,
+                                                backgroundColor: line,
+                                              ),
                                         ),
-                                        builder: (_, v, _) =>
-                                            CircularProgressIndicator(
-                                              value: v,
-                                              backgroundColor: line,
-                                            ),
                                       ),
-                                    ),
-                                    Text('${x.progress}%', style: mono),
-                                  ],
+                                      Text('${x.progress}%', style: mono),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      x.name,
-                                      style: heading.copyWith(fontSize: 15),
-                                    ),
-                                    Text(x.code, style: mono),
-                                    Text(
-                                      '${x.km}   •   ${x.issues.length} issues',
-                                    ),
-                                  ],
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        x.name,
+                                        style: heading.copyWith(fontSize: 15),
+                                      ),
+                                      Text(x.code, style: mono),
+                                      Text(
+                                        '${x.km}   •   ${x.issues.length} issues',
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: open,
-                                child: Text(
-                                  x.submitted.isNotEmpty
-                                      ? 'View'
-                                      : x.progress == 0
-                                      ? 'Start'
-                                      : 'Resume',
+                                TextButton(
+                                  onPressed: open,
+                                  child: Text(
+                                    x.submitted.isNotEmpty
+                                        ? 'View'
+                                        : x.progress == 0
+                                        ? 'Start'
+                                        : 'Resume',
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ]);
+                        ]),
+                      );
                     },
                   ),
                 ),

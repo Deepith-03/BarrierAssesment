@@ -110,6 +110,7 @@ class _Record extends ConsumerState<RecordIssue> {
       measure = '',
       length = '',
       gps = '';
+  bool saved = false;
   int? image;
   Future<void> gallery() async {
     final n = await showModalBottomSheet<int>(
@@ -136,118 +137,136 @@ class _Record extends ConsumerState<RecordIssue> {
   @override
   Widget build(BuildContext c) {
     final measured = ['Gap', 'Breach'].contains(category);
-    return Screen(
-      'Record Issue',
-      Form(
-        key: form,
-        child: content([
-          Panel([
-            title('Issue type'),
-            chips(categories, category, (v) => setState(() => category = v)),
-            const SizedBox(height: 4),
-            DropdownButtonFormField<String>(
-              initialValue: barrier,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Barricade type'),
-              items: [
-                for (final b in barriers)
-                  DropdownMenuItem(value: b, child: Text(b)),
-              ],
-              onChanged: (v) => setState(() => barrier = v!),
-            ),
-            if (measured)
+    return DraftGuard(
+      draft: 'this issue',
+      dirty:
+          !saved &&
+          (category != 'Gap' ||
+              barrier != barriers.first ||
+              gps.isNotEmpty ||
+              image != null ||
+              length.isNotEmpty ||
+              measure.isNotEmpty),
+      child: Screen(
+        'Record Issue',
+        Form(
+          key: form,
+          child: content([
+            Panel([
+              title('Issue type'),
+              chips(categories, category, (v) => setState(() => category = v)),
+              const SizedBox(height: 4),
+              DropdownButtonFormField<String>(
+                initialValue: barrier,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Barricade type'),
+                items: [
+                  for (final b in barriers)
+                    DropdownMenuItem(value: b, child: Text(b)),
+                ],
+                onChanged: (v) => setState(() => barrier = v!),
+              ),
+              if (measured)
+                TextFormField(
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: '$category length (meters)',
+                    suffixText: 'm',
+                  ),
+                  onChanged: (v) => setState(() => length = v),
+                  validator: (v) {
+                    final n = double.tryParse(v ?? '');
+                    return n != null && n.isFinite && n > 0
+                        ? null
+                        : 'Enter a positive length';
+                  },
+                ),
+            ]),
+            Panel([
+              title('GPS coordinates'),
+              Text(
+                gps.isEmpty ? 'Sample location available' : gps,
+                style: mono,
+              ),
+              OutlinedButton.icon(
+                onPressed: () => setState(
+                  () => gps = coordinates[widget.s.issues.length % 3],
+                ),
+                icon: const Icon(Icons.my_location),
+                label: const Text('Capture mock location'),
+              ),
+            ]),
+            Panel([
+              title('Issue photograph'),
+              if (image != null)
+                photo(image!, height: 150, width: double.infinity),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        setState(() => image = ((image ?? -1) + 1) % 3),
+                    icon: const Icon(Icons.camera_alt_outlined),
+                    label: Text(
+                      image == null ? 'Demo capture' : 'Retake sample',
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: gallery,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: const Text('Gallery'),
+                  ),
+                ],
+              ),
+            ]),
+            Panel([
               TextFormField(
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                minLines: 2,
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  labelText: 'Suggested remedial measure',
                 ),
-                decoration: InputDecoration(
-                  labelText: '$category length (meters)',
-                  suffixText: 'm',
-                ),
-                onChanged: (v) => length = v,
-                validator: (v) {
-                  final n = double.tryParse(v ?? '');
-                  return n != null && n.isFinite && n > 0
-                      ? null
-                      : 'Enter a positive length';
-                },
+                onChanged: (v) => setState(() => measure = v.trim()),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Describe the suggested repair'
+                    : null,
               ),
+            ]),
           ]),
-          Panel([
-            title('GPS coordinates'),
-            Text(gps.isEmpty ? 'Sample location available' : gps, style: mono),
-            OutlinedButton.icon(
-              onPressed: () =>
-                  setState(() => gps = coordinates[widget.s.issues.length % 3]),
-              icon: const Icon(Icons.my_location),
-              label: const Text('Capture mock location'),
-            ),
-          ]),
-          Panel([
-            title('Issue photograph'),
-            if (image != null)
-              photo(image!, height: 150, width: double.infinity),
-            Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      setState(() => image = ((image ?? -1) + 1) % 3),
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: Text(image == null ? 'Demo capture' : 'Retake sample'),
+        ),
+        stretch: widget.s,
+        footer: action('Save issue', () {
+          if (saved || !form.currentState!.validate()) return;
+          if (gps.isEmpty || image == null) {
+            ScaffoldMessenger.of(c).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Capture a mock location and choose a field image.',
                 ),
-                TextButton.icon(
-                  onPressed: gallery,
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Gallery'),
-                ),
-              ],
-            ),
-          ]),
-          Panel([
-            TextFormField(
-              minLines: 2,
-              maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: 'Suggested remedial measure',
               ),
-              onChanged: (v) => measure = v.trim(),
-              validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Describe the suggested repair'
-                  : null,
-            ),
-          ]),
-        ]),
+            );
+            return;
+          }
+          saved = true;
+          ref.read(repository).update(widget.s, () {
+            widget.s.issues.add(
+              Issue(
+                category,
+                barrier,
+                gps,
+                measure,
+                measured ? double.parse(length) : 0,
+                image!,
+                today(),
+              ),
+            );
+            widget.s.found = true;
+          });
+          c.pop();
+        }, Icons.check),
       ),
-      stretch: widget.s,
-      footer: action('Save issue', () {
-        if (!form.currentState!.validate()) return;
-        if (gps.isEmpty || image == null) {
-          ScaffoldMessenger.of(c).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Capture a mock location and choose a field image.',
-              ),
-            ),
-          );
-          return;
-        }
-        ref.read(repository).update(widget.s, () {
-          widget.s.issues.add(
-            Issue(
-              category,
-              barrier,
-              gps,
-              measure,
-              measured ? double.parse(length) : 0,
-              image!,
-              today(),
-            ),
-          );
-          widget.s.found = true;
-        });
-        c.pop();
-      }, Icons.check),
     );
   }
 }
@@ -294,110 +313,121 @@ class _Barricade extends ConsumerState<Barricade> {
   }
 
   @override
-  Widget build(BuildContext c) => Screen(
-    'Barricade Details',
-    content([
-      progressSteps(1),
-      Panel([
-        title('Barricade types present'),
-        const Text('Select all barrier types along this stretch.'),
-        for (final (n, b) in barriers.indexed)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(b),
-            secondary: Icon(
-              [
-                Icons.fence,
-                Icons.landscape,
-                Icons.solar_power,
-                Icons.grid_on,
-                Icons.more_horiz,
-              ][n],
-            ),
-            value: years.containsKey(b),
-            onChanged: (v) => setState(() {
-              if (v == true) {
-                years[b] = [];
-              } else {
-                years.remove(b);
-              }
-            }),
-          ),
-      ]),
-      if (years.isNotEmpty)
+  Widget build(BuildContext c) => DraftGuard(
+    draft: 'barricade changes',
+    dirty:
+        repairs != widget.s.repairs ||
+        owner != widget.s.owner ||
+        repair != widget.s.repair ||
+        years.length != widget.s.years.length ||
+        years.entries.any(
+          (e) => e.value.join(',') != widget.s.years[e.key]?.join(','),
+        ),
+    child: Screen(
+      'Barricade Details',
+      content([
+        progressSteps(1),
         Panel([
-          title('Construction years'),
-          for (final e in years.entries) ...[
-            Text(e.key),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final y in e.value)
-                  InputChip(
-                    label: Text('$y'),
-                    onDeleted: () => setState(() => e.value.remove(y)),
-                  ),
-                ActionChip(
-                  label: const Text('Add year'),
-                  avatar: const Icon(Icons.add),
-                  onPressed: () => year(e.key),
-                ),
-              ],
+          title('Barricade types present'),
+          const Text('Select all barrier types along this stretch.'),
+          for (final (n, b) in barriers.indexed)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(b),
+              secondary: Icon(
+                [
+                  Icons.fence,
+                  Icons.landscape,
+                  Icons.solar_power,
+                  Icons.grid_on,
+                  Icons.more_horiz,
+                ][n],
+              ),
+              value: years.containsKey(b),
+              onChanged: (v) => setState(() {
+                if (v == true) {
+                  years[b] = [];
+                } else {
+                  years.remove(b);
+                }
+              }),
             ),
-          ],
         ]),
-      Panel([
-        title('Repairs undertaken in the last two years?'),
-        chips(
-          ['Yes', 'No'],
-          repairs ? 'Yes' : 'No',
-          (v) => setState(() => repairs = v == 'Yes'),
-        ),
-        if (repairs)
-          TextFormField(
-            initialValue: repair,
-            minLines: 2,
-            maxLines: 4,
-            onChanged: (v) => repair = v.trim(),
-            decoration: const InputDecoration(labelText: 'Repair summary'),
+        if (years.isNotEmpty)
+          Panel([
+            title('Construction years'),
+            for (final e in years.entries) ...[
+              Text(e.key),
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final y in e.value)
+                    InputChip(
+                      label: Text('$y'),
+                      onDeleted: () => setState(() => e.value.remove(y)),
+                    ),
+                  ActionChip(
+                    label: const Text('Add year'),
+                    avatar: const Icon(Icons.add),
+                    onPressed: () => year(e.key),
+                  ),
+                ],
+              ),
+            ],
+          ]),
+        Panel([
+          title('Repairs undertaken in the last two years?'),
+          chips(
+            ['Yes', 'No'],
+            repairs ? 'Yes' : 'No',
+            (v) => setState(() => repairs = v == 'Yes'),
           ),
+          if (repairs)
+            TextFormField(
+              initialValue: repair,
+              minLines: 2,
+              maxLines: 4,
+              onChanged: (v) => setState(() => repair = v.trim()),
+              decoration: const InputDecoration(labelText: 'Repair summary'),
+            ),
+        ]),
+        Panel([
+          title('Barrier done by'),
+          chips(
+            ['Territorial', 'NTR', 'Others'],
+            owner,
+            (v) => setState(() => owner = v),
+          ),
+        ]),
       ]),
-      Panel([
-        title('Barrier done by'),
-        chips(
-          ['Territorial', 'NTR', 'Others'],
-          owner,
-          (v) => setState(() => owner = v),
-        ),
-      ]),
-    ]),
-    stretch: widget.s,
-    footer: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (error.isNotEmpty)
-          Text(error, style: const TextStyle(color: Colors.red)),
-        action('Save barricade details', () {
-          if (years.isEmpty ||
-              years.values.any((v) => v.isEmpty) ||
-              repairs && repair.isEmpty) {
-            setState(
-              () => error = 'Select a barrier and year for each type, and describe any repairs.',
-            );
-            return;
-          }
-          ref.read(repository).update(widget.s, () {
-            widget.s.years = {
-              for (final e in years.entries) e.key: [...e.value],
-            };
-            widget.s.repairs = repairs;
-            widget.s.repair = repairs ? repair : '';
-            widget.s.owner = owner;
-            widget.s.progress = 90;
-          });
-          c.push('/home/stretch/${widget.s.code}/review');
-        }),
-      ],
+      stretch: widget.s,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (error.isNotEmpty)
+            Text(error, style: const TextStyle(color: Colors.red)),
+          action('Save barricade details', () {
+            if (years.isEmpty ||
+                years.values.any((v) => v.isEmpty) ||
+                repairs && repair.isEmpty) {
+              setState(
+                () => error = 'Select a barrier and year for each type, and describe any repairs.',
+              );
+              return;
+            }
+            ref.read(repository).update(widget.s, () {
+              widget.s.years = {
+                for (final e in years.entries) e.key: [...e.value],
+              };
+              widget.s.repairs = repairs;
+              widget.s.repair = repairs ? repair : '';
+              widget.s.owner = owner;
+              widget.s.progress = 90;
+            });
+            c.push('/home/stretch/${widget.s.code}/review');
+          }),
+        ],
+      ),
     ),
   );
 }

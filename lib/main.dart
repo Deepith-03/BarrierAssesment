@@ -11,6 +11,7 @@ import 'features/assessment/assessment.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(systemBars);
   runApp(const ProviderScope(child: BarrierApp()));
 }
 
@@ -27,8 +28,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       child: build(state),
       transitionDuration: motion(c),
       reverseTransitionDuration: motion(c, 180),
-      transitionsBuilder: (c, a, _, child) =>
-          FadeTransition(opacity: a, child: child),
+      transitionsBuilder: (c, animation, secondary, child) {
+        if (MediaQuery.disableAnimationsOf(c)) return child;
+        final route = ModalRoute.of(c);
+        if (Theme.of(c).platform == TargetPlatform.android &&
+            route is PageRoute) {
+          return const PredictiveBackPageTransitionsBuilder().buildTransitions(
+            route,
+            c,
+            animation,
+            secondary,
+            child,
+          );
+        }
+        final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+        return SlideTransition(
+          position: eased.drive(
+            Tween(begin: const Offset(.055, 0), end: Offset.zero),
+          ),
+          child: FadeTransition(opacity: eased, child: child),
+        );
+      },
     ),
   );
   final router = GoRouter(

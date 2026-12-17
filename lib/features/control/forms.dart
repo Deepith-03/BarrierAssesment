@@ -79,6 +79,7 @@ class _ImportState extends ConsumerState<ImportStretch> {
   final files = <(String, Stretch?, String)>[];
   bool busy = false;
   Future<void> browse() async {
+    if (busy) return;
     setState(() => busy = true);
     try {
       final selected = await openFiles(
@@ -124,48 +125,54 @@ class _ImportState extends ConsumerState<ImportStretch> {
   }
 
   @override
-  Widget build(BuildContext c) => Screen(
-    'Add Stretch',
-    content([
-      title('KML Route Import'),
-      Panel([
-        const Icon(Icons.cloud_upload_outlined, size: 56, color: blue),
-        title('Select KML files'),
-        const Text(
-          'Each .kml file represents one forest barrier stretch. Multiple files supported.',
-        ),
-        action(
-          busy ? 'Reading files…' : 'Browse files',
-          busy ? null : browse,
-          Icons.folder_open,
-        ),
-      ]),
-      title('Selected files  ${files.length}'),
-      for (final item in files)
+  Widget build(BuildContext c) => DraftGuard(
+    draft: 'selected files',
+    dirty: files.isNotEmpty,
+    child: Screen(
+      'Add Stretch',
+      content([
+        title('KML Route Import'),
         Panel([
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(item.$1),
-            subtitle: Text(item.$3),
-            trailing: IconButton(
-              tooltip: 'Remove file',
-              icon: const Icon(Icons.close),
-              onPressed: busy ? null : () => setState(() => files.remove(item)),
-            ),
+          const Icon(Icons.cloud_upload_outlined, size: 56, color: blue),
+          title('Select KML files'),
+          const Text(
+            'Each .kml file represents one forest barrier stretch. Multiple files supported.',
+          ),
+          action(
+            busy ? 'Reading files…' : 'Browse files',
+            busy ? null : browse,
+            Icons.folder_open,
           ),
         ]),
-    ]),
-    footer: action(
-      'Add Stretch',
-      busy || files.isEmpty || files.any((f) => f.$2 == null)
-          ? null
-          : () {
-              ref
-                  .read(repository)
-                  .importStretches(files.map((f) => f.$2!).toList());
-              c.pop();
-            },
-      Icons.add_location_alt,
+        title('Selected files  ${files.length}'),
+        for (final item in files)
+          Panel([
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(item.$1),
+              subtitle: Text(item.$3),
+              trailing: IconButton(
+                tooltip: 'Remove file',
+                icon: const Icon(Icons.close),
+                onPressed: busy
+                    ? null
+                    : () => setState(() => files.remove(item)),
+              ),
+            ),
+          ]),
+      ]),
+      footer: action(
+        'Add Stretch',
+        busy || files.isEmpty || files.any((f) => f.$2 == null)
+            ? null
+            : () {
+                ref
+                    .read(repository)
+                    .importStretches(files.map((f) => f.$2!).toList());
+                c.pop();
+              },
+        Icons.add_location_alt,
+      ),
     ),
   );
 }
@@ -210,7 +217,7 @@ class _UserForm extends ConsumerState<UserForm> {
     initialValue: value,
     keyboardType: type,
     decoration: InputDecoration(labelText: label),
-    onChanged: (v) => change(v.trim()),
+    onChanged: (v) => setState(() => change(v.trim())),
     validator: (v) {
       final input = v?.trim() ?? '';
       if (input.isEmpty && label != 'Mobile number') {
@@ -237,102 +244,116 @@ class _UserForm extends ConsumerState<UserForm> {
     },
   );
   @override
-  Widget build(BuildContext c) => Screen(
-    prior == null ? 'Add User' : 'Manage User',
-    Form(
-      key: form,
-      child: content([
-        Panel([
-          title('Personal information'),
-          field('Full name', name, (v) => name = v),
-          field('Employee ID', id, (v) => id = v),
-          field(
-            'Mobile number',
-            mobile,
-            (v) => mobile = v,
-            type: TextInputType.phone,
-          ),
-          field(
-            'Work email',
-            email,
-            (v) => email = v,
-            type: TextInputType.emailAddress,
-          ),
-        ]),
-        Panel([
-          title('Account configuration'),
-          const Text('Role'),
-          chips(
-            [fieldStaff, controlStaff],
-            role,
-            (v) => setState(() => role = v),
-          ),
-          TextFormField(
-            obscureText: hidden,
-            onChanged: (v) => password = v,
-            decoration: InputDecoration(
-              labelText: 'Temporary password',
-              suffixIcon: IconButton(
-                tooltip: 'Toggle visibility',
-                icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
-                onPressed: () => setState(() => hidden = !hidden),
-              ),
-            ),
-          ),
-          const Text('Account status'),
-          chips(
-            ['Active', temporary, 'Inactive'],
-            status,
-            (v) => setState(() => status = v),
-          ),
-        ]),
-        if (role == fieldStaff)
+  Widget build(BuildContext c) => DraftGuard(
+    draft: 'user changes',
+    dirty:
+        name != (prior?.name ?? '') ||
+        id != (prior?.id ?? '') ||
+        mobile != (prior?.mobile ?? '') ||
+        email != (prior?.email ?? '') ||
+        role != (prior?.role ?? fieldStaff) ||
+        status != (prior?.status ?? 'Active') ||
+        password.isNotEmpty ||
+        assigned.length != (prior?.assignments.length ?? 0) ||
+        !assigned.containsAll(prior?.assignments ?? {}),
+    child: Screen(
+      prior == null ? 'Add User' : 'Manage User',
+      Form(
+        key: form,
+        child: content([
           Panel([
-            title('Stretch assignment • ${assigned.length} selected'),
-            TextField(
-              decoration: const InputDecoration(hintText: 'Search stretches'),
-              onChanged: (v) => setState(() => search = v.toLowerCase()),
-            ),
-            for (final s
-                in ref
-                    .watch(repository)
-                    .stretches
-                    .where(
-                      (s) =>
-                          '${s.code} ${s.name}'.toLowerCase().contains(search),
-                    ))
-              CheckboxListTile(
-                title: Text(s.code),
-                subtitle: Text('${s.km} • ${s.status}'),
-                value: assigned.contains(s.code),
-                onChanged: (v) => setState(() {
-                  if (v == true) {
-                    assigned.add(s.code);
-                  } else {
-                    assigned.remove(s.code);
-                  }
-                }),
-              ),
-          ]),
-      ]),
-    ),
-    footer: action('Save User', () {
-      if (!form.currentState!.validate()) return;
-      ref
-          .read(repository)
-          .saveUser(
-            prior,
-            Staff(
-              name,
-              id,
+            title('Personal information'),
+            field('Full name', name, (v) => name = v),
+            field('Employee ID', id, (v) => id = v),
+            field(
+              'Mobile number',
               mobile,
-              email,
-              role,
-              password.isNotEmpty ? temporary : status,
-              role == fieldStaff ? assigned : {},
+              (v) => mobile = v,
+              type: TextInputType.phone,
             ),
-          );
-      c.pop();
-    }, Icons.save),
+            field(
+              'Work email',
+              email,
+              (v) => email = v,
+              type: TextInputType.emailAddress,
+            ),
+          ]),
+          Panel([
+            title('Account configuration'),
+            const Text('Role'),
+            chips(
+              [fieldStaff, controlStaff],
+              role,
+              (v) => setState(() => role = v),
+            ),
+            TextFormField(
+              obscureText: hidden,
+              onChanged: (v) => setState(() => password = v),
+              decoration: InputDecoration(
+                labelText: 'Temporary password',
+                suffixIcon: IconButton(
+                  tooltip: 'Toggle visibility',
+                  icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
+                  onPressed: () => setState(() => hidden = !hidden),
+                ),
+              ),
+            ),
+            const Text('Account status'),
+            chips(
+              ['Active', temporary, 'Inactive'],
+              status,
+              (v) => setState(() => status = v),
+            ),
+          ]),
+          if (role == fieldStaff)
+            Panel([
+              title('Stretch assignment • ${assigned.length} selected'),
+              TextField(
+                decoration: const InputDecoration(hintText: 'Search stretches'),
+                onChanged: (v) => setState(() => search = v.toLowerCase()),
+              ),
+              for (final s
+                  in ref
+                      .watch(repository)
+                      .stretches
+                      .where(
+                        (s) => '${s.code} ${s.name}'.toLowerCase().contains(
+                          search,
+                        ),
+                      ))
+                CheckboxListTile(
+                  title: Text(s.code),
+                  subtitle: Text('${s.km} • ${s.status}'),
+                  value: assigned.contains(s.code),
+                  onChanged: (v) => setState(() {
+                    if (v == true) {
+                      assigned.add(s.code);
+                    } else {
+                      assigned.remove(s.code);
+                    }
+                  }),
+                ),
+            ]),
+        ]),
+      ),
+      footer: action('Save User', () {
+        if (!form.currentState!.validate()) return;
+        ref
+            .read(repository)
+            .saveUser(
+              prior,
+              Staff(
+                name,
+                id,
+                mobile,
+                email,
+                role,
+                password.isNotEmpty ? temporary : status,
+                role == fieldStaff ? assigned : {},
+              ),
+            );
+        c.pop();
+      }, Icons.save),
+    ),
   );
 }

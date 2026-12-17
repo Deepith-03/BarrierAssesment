@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +19,9 @@ const heading = TextStyle(
   fontFamily: 'Jakarta',
   fontWeight: FontWeight.w700,
   color: navy,
-  fontSize: 18,
+  fontSize: 17,
+  height: 22 / 17,
+  letterSpacing: -.1,
 );
 const mono = TextStyle(
   fontFamily: 'Mono',
@@ -41,12 +42,21 @@ const glyphs = [
 ];
 Duration motion(BuildContext c, [int ms = 200]) =>
     Duration(milliseconds: MediaQuery.disableAnimationsOf(c) ? 0 : ms);
+const systemBars = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  systemNavigationBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.dark,
+  systemNavigationBarIconBrightness: Brightness.dark,
+);
 ThemeData theme() => ThemeData(
   useMaterial3: true,
   fontFamily: 'Instrument',
   colorScheme: ColorScheme.fromSeed(seedColor: blue).copyWith(
     primary: blue,
     secondary: navy,
+    onSurfaceVariant: const Color(0xff505f76),
+    outlineVariant: line,
+    primaryContainer: const Color(0xffdcebff),
     surface: Colors.white,
     onSurface: navy,
   ),
@@ -65,7 +75,15 @@ ThemeData theme() => ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: Colors.white,
     foregroundColor: navy,
-    titleTextStyle: heading,
+    centerTitle: false,
+    surfaceTintColor: Colors.transparent,
+    systemOverlayStyle: systemBars,
+    titleTextStyle: TextStyle(
+      fontFamily: 'Jakarta',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: navy,
+    ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
@@ -74,6 +92,14 @@ ThemeData theme() => ThemeData(
       borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: line),
     ),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -85,7 +111,7 @@ class Panel extends StatelessWidget {
   const Panel(this.children, {super.key});
   @override
   Widget build(BuildContext c) {
-    final card = Padding(
+    return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
@@ -104,9 +130,6 @@ class Panel extends StatelessWidget {
         ),
       ),
     );
-    return MediaQuery.disableAnimationsOf(c)
-        ? card
-        : card.animate().fadeIn(duration: 200.ms);
   }
 }
 
@@ -134,12 +157,7 @@ Widget action(
 ]) => SizedBox(
   width: double.infinity,
   child: FilledButton.icon(
-    onPressed: onTap == null
-        ? null
-        : () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
+    onPressed: onTap,
     icon: Icon(icon),
     label: Text(label, textAlign: TextAlign.center),
   ),
@@ -156,7 +174,9 @@ Widget chips(
       ChoiceChip(
         label: Text(v),
         selected: selected == v,
-        onSelected: (_) => choose(v),
+        onSelected: (_) {
+          if (v != selected) choose(v);
+        },
       ),
   ],
 );
@@ -225,6 +245,21 @@ Widget photo(int n, {double? height, double? width}) => ClipRRect(
   ),
 );
 
+Widget listEntrance(BuildContext context, int index, Widget child) {
+  final animation = ModalRoute.of(context)?.animation;
+  if (animation == null || MediaQuery.disableAnimationsOf(context)) {
+    return child;
+  }
+  // Share the route clock so scrolling and filtering cannot restart the entrance.
+  final start = index.clamp(0, 3) * .08;
+  return FadeTransition(
+    opacity: animation.drive(
+      CurveTween(curve: Interval(start, 1, curve: Curves.easeOut)),
+    ),
+    child: child,
+  );
+}
+
 class Tabs extends StatelessWidget {
   final int index;
   const Tabs(this.index, {super.key});
@@ -241,6 +276,77 @@ class Tabs extends StatelessWidget {
       ),
       NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
     ],
+  );
+}
+
+class DraftGuard extends StatelessWidget {
+  final bool dirty;
+  final String draft;
+  final Widget child;
+  const DraftGuard({
+    required this.dirty,
+    required this.draft,
+    required this.child,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext c) => PopScope<Object?>(
+    canPop: !dirty,
+    onPopInvokedWithResult: (popped, _) async {
+      if (popped || !dirty || ModalRoute.of(c)?.isCurrent != true) return;
+      final discard = await showDialog<bool>(
+        context: c,
+        builder: (dialog) => AlertDialog(
+          title: Text('Discard $draft?'),
+          content: const Text('Your unsaved changes will be lost.'),
+          actions: [
+            TextButton(
+              onPressed: () => dialog.pop(false),
+              child: const Text('Keep editing'),
+            ),
+            FilledButton(
+              onPressed: () => dialog.pop(true),
+              child: const Text('Discard'),
+            ),
+          ],
+        ),
+      );
+      if (discard == true && c.mounted && ModalRoute.of(c)?.isCurrent == true) {
+        Navigator.of(c).pop();
+      }
+    },
+    child: child,
+  );
+}
+
+Widget statusChip(String status) {
+  final (fill, ink, icon) = switch (status) {
+    'Approved' || 'Submitted' => (
+      const Color(0xffdcfce7),
+      const Color(0xff005320),
+      Icons.check_circle_outline,
+    ),
+    'Rejected' => (
+      const Color(0xfffee2e2),
+      const Color(0xff93000b),
+      Icons.cancel_outlined,
+    ),
+    'In progress' => (
+      const Color(0xfffef3c7),
+      const Color(0xff653e00),
+      Icons.timelapse,
+    ),
+    _ => (ground, navy, Icons.radio_button_unchecked),
+  };
+  return Chip(
+    key: ValueKey(status),
+    avatar: Icon(icon, color: ink, size: 16),
+    label: Text(
+      status,
+      style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+    ),
+    backgroundColor: fill,
   );
 }
 
@@ -265,9 +371,14 @@ class Screen extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
           if (stretch != null) ...[
-            Text(stretch!.name, style: const TextStyle(fontSize: 14)),
+            Text(
+              stretch!.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14),
+            ),
             Text('${stretch!.code}  •  ${stretch!.km}', style: mono),
           ],
         ],
@@ -276,6 +387,7 @@ class Screen extends StatelessWidget {
     body: SafeArea(top: false, child: body),
     bottomNavigationBar: footer != null
         ? SafeArea(
+            top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               child: footer,
@@ -288,6 +400,7 @@ class Screen extends StatelessWidget {
 }
 
 Widget content(List<Widget> children) => SingleChildScrollView(
+  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
   padding: const EdgeInsets.all(16),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

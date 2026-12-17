@@ -245,10 +245,7 @@ class ControlDetails extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: AnimatedSwitcher(
               duration: motion(c),
-              child: Chip(
-                key: ValueKey(s.decision),
-                label: Text(editable ? s.status : s.decision),
-              ),
+              child: statusChip(editable ? s.status : s.decision),
             ),
           ),
           Panel([

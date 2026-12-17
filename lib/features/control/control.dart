@@ -73,14 +73,14 @@ class _ControlHome extends ConsumerState<ControlHome> {
   @override
   Widget build(BuildContext c) {
     final r = ref.watch(repository);
-    final stretches = r.stretches
+    late final stretches = r.stretches
         .where(
           (s) =>
               matches('${s.code} ${s.name}') &&
               (filter == 'All' || filter == s.status),
         )
         .toList();
-    final submissions =
+    late final submissions =
         r.stretches
             .where(
               (s) =>
@@ -100,14 +100,14 @@ class _ControlHome extends ConsumerState<ControlHome> {
                 (newest ? -1 : 1) *
                 submittedOn(a.submitted).compareTo(submittedOn(b.submitted)),
           );
-    final users = r.staff
+    late final users = r.staff
         .where(
           (u) =>
               matches('${u.name} ${u.email} ${u.id}') &&
               (filter == 'All' || filter == u.role || filter == u.status),
         )
         .toList();
-    final me = r.currentStaff;
+    late final me = r.currentStaff;
     return Scaffold(
       appBar: widget.tab == 0
           ? null
@@ -151,7 +151,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                     Positioned(
                       left: 16.0 + (i % 2) * 90,
                       top: 82 + i * 48.0,
-                      child: Chip(label: Text(status)),
+                      child: statusChip(status),
                     ),
                 Positioned(
                   top: 80,
@@ -203,59 +203,69 @@ class _ControlHome extends ConsumerState<ControlHome> {
                       top: Radius.circular(24),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: ListView(
+                    child: ListView.builder(
                       controller: scroll,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.all(16),
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: title(
-                                'Stretch Register  ${stretches.length}',
+                      itemCount: 1 + (stretches.isEmpty ? 1 : stretches.length),
+                      itemBuilder: (c, index) {
+                        if (index == 0) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: title(
+                                      'Stretch Register  ${stretches.length}',
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => c.push('/control/new'),
+                                    icon: const Icon(Icons.upload_file),
+                                    label: const Text('Add KML'),
+                                  ),
+                                ],
                               ),
+                              filters([
+                                'All',
+                                'Not started',
+                                'In progress',
+                                'Submitted',
+                              ]),
+                            ],
+                          );
+                        }
+                        if (stretches.isEmpty) {
+                          return const Text('No matching stretches');
+                        }
+                        final s = stretches[index - 1];
+                        return Panel([
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: title(s.name),
+                            subtitle: Text(
+                              '${s.code} \u2022 ${s.km}',
+                              style: mono,
                             ),
-                            TextButton.icon(
-                              onPressed: () => c.push('/control/new'),
-                              icon: const Icon(Icons.upload_file),
-                              label: const Text('Add KML'),
+                            trailing: TextButton(
+                              onPressed: () =>
+                                  c.push('/control/stretch/${s.code}'),
+                              child: const Text('Open'),
                             ),
-                          ],
-                        ),
-                        filters([
-                          'All',
-                          'Not started',
-                          'In progress',
-                          'Submitted',
-                        ]),
-                        for (final s in stretches)
-                          Panel([
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: title(s.name),
-                              subtitle: Text(
-                                '${s.code} ? ${s.km}',
-                                style: mono,
-                              ),
-                              trailing: TextButton(
-                                onPressed: () =>
-                                    c.push('/control/stretch/${s.code}'),
-                                child: const Text('Open'),
-                              ),
-                            ),
-                            Wrap(
-                              spacing: 8,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Chip(label: Text(s.status)),
-                                Text('${s.issues.length} issues'),
-                              ],
-                            ),
-                            if (s.years.isNotEmpty)
-                              Text(s.years.keys.join(', ')),
-                          ]),
-                        if (stretches.isEmpty)
-                          const Text('No matching stretches'),
-                      ],
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              statusChip(s.status),
+                              Text('${s.issues.length} issues'),
+                            ],
+                          ),
+                          if (s.years.isNotEmpty) Text(s.years.keys.join(', ')),
+                        ]);
+                      },
                     ),
                   ),
                 ),

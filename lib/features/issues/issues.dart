@@ -51,56 +51,76 @@ class _MyIssues extends ConsumerState<MyIssues> {
             ),
           ),
           Expanded(
-            child: items.isEmpty
-                ? const Center(child: Text('No matching issues'))
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    itemBuilder: (c, n) {
-                      final (s, i) = items[n];
-                      return Panel([
-                        InkWell(
-                          onTap: () => c.push(
-                            '/home/stretch/${s.code}/issue/${s.issues.indexOf(i)}',
-                          ),
-                          child: Row(
-                            children: [
-                              photo(i.photo, height: 78, width: 70),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    title(i.title),
-                                    Text(
-                                      s.status,
-                                      style: TextStyle(
-                                        color: s.submitted.isEmpty
-                                            ? blue
-                                            : Colors.green.shade800,
-                                      ),
-                                    ),
-                                    Text(i.barrier),
-                                    Text(
-                                      '${s.code} • ${i.position.split(',').first}',
-                                      style: mono,
-                                    ),
-                                  ],
-                                ),
+            child: AnimatedSwitcher(
+              duration: motion(c),
+              child: items.isEmpty
+                  ? const Center(child: Text('No matching issues'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: items.length,
+                      itemBuilder: (c, n) {
+                        final (s, i) = items[n];
+                        return listEntrance(
+                          c,
+                          n,
+                          Panel([
+                            InkWell(
+                              onTap: () => c.push(
+                                '/home/stretch/${s.code}/issue/${s.issues.indexOf(i)}',
                               ),
-                              const Icon(Icons.chevron_right),
-                            ],
-                          ),
-                        ),
-                      ]);
-                    },
-                  ),
+                              child: Row(
+                                children: [
+                                  issuePhoto(c, i, height: 78, width: 70),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        title(i.title),
+                                        Text(
+                                          s.status,
+                                          style: TextStyle(
+                                            color: s.submitted.isEmpty
+                                                ? blue
+                                                : Colors.green.shade800,
+                                          ),
+                                        ),
+                                        Text(i.barrier),
+                                        Text(
+                                          '${s.code} • ${i.position.split(',').first}',
+                                          style: mono,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right),
+                                ],
+                              ),
+                            ),
+                          ]),
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),
       tab: 1,
     );
   }
+}
+
+Widget issuePhoto(
+  BuildContext c,
+  Issue issue, {
+  required double height,
+  required double width,
+}) {
+  final image = photo(issue.photo, height: height, width: width);
+  return MediaQuery.disableAnimationsOf(c)
+      ? image
+      : Hero(tag: issue, child: image);
 }
 
 class IssueDetails extends StatelessWidget {
@@ -112,7 +132,7 @@ class IssueDetails extends StatelessWidget {
     'Issue Details',
     content([
       Panel([
-        photo(i.photo, height: 190, width: double.infinity),
+        issuePhoto(c, i, height: 190, width: double.infinity),
         title(i.title),
         Text('${s.status}  •  Captured ${i.date}'),
       ]),
