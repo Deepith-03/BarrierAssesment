@@ -285,8 +285,10 @@ Widget routePreview(
       // Fit the route itself in short viewports while terrain fills the frame.
       final scale = box.maxWidth / 393;
       final height = box.maxHeight;
-      final focus = only == null ? const Offset(196.5, 231) : position(only);
-      final sx = only == null ? scale : scale * 1.8;
+      final focus = only == null || only.gps != null
+          ? const Offset(196.5, 231)
+          : position(only);
+      final sx = only == null || only.gps != null ? scale : scale * 1.8;
       final sy = (height / 300).clamp(.1, sx);
       final offset = Offset(
         box.maxWidth / 2 - focus.dx * sx,
@@ -310,11 +312,12 @@ Widget routePreview(
           ),
           if (layers)
             for (final issue in only == null ? stretch.issues : [only])
-              Positioned(
-                left: point(issue).dx - 22,
-                top: point(issue).dy - 44,
-                child: IssuePin(issue, stretch, details: details),
-              ),
+              if (issue.gps == null)
+                Positioned(
+                  left: point(issue).dx - 22,
+                  top: point(issue).dy - 44,
+                  child: IssuePin(issue, stretch, details: details),
+                ),
         ],
       );
     },
@@ -527,38 +530,6 @@ Widget content(List<Widget> children) => SingleChildScrollView(
     children: children,
   ),
 );
-Widget progressSteps(int step) => Panel([
-  Row(
-    children: [
-      for (final (i, v) in ['Issues', 'Barricade', 'Submit'].indexed)
-        Expanded(
-          child: Column(
-            children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: i <= step ? blue : line,
-                child: Text(
-                  i < step ? '✓' : '${i + 1}',
-                  style: TextStyle(
-                    color: i <= step ? Colors.white : navy,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              Text(v),
-            ],
-          ),
-        ),
-    ],
-  ),
-  Builder(
-    builder: (c) => TweenAnimationBuilder<double>(
-      duration: motion(c),
-      tween: Tween(begin: 0, end: (step + 1) / 3),
-      builder: (_, v, _) => LinearProgressIndicator(value: v),
-    ),
-  ),
-]);
 Widget issueTile(BuildContext c, Stretch s, Issue i) => ListTile(
   contentPadding: EdgeInsets.zero,
   leading: CategoryIcon(i.category),

@@ -3,6 +3,7 @@ import 'features/control/control.dart';
 import 'package:flutter/services.dart';
 
 import 'shared/ui.dart';
+import 'shared/location.dart';
 import 'features/account/account.dart';
 import 'features/stretches/home.dart';
 import 'features/issues/issues.dart';
@@ -64,13 +65,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           (state.uri.path == '/' || state.uri.path.startsWith('/control'))) {
         return '/home';
       }
-      if (role == 'Field Officer' &&
-          state.pathParameters.containsKey('code') &&
-          !ref
-              .read(repository)
-              .assignedStretches
-              .any((s) => s.code == state.pathParameters['code'])) {
-        return '/home';
+      final code = state.pathParameters['code'];
+      if (role == 'Field Officer' && code != null) {
+        final stretch = ref
+            .read(repository)
+            .assignedStretches
+            .where((s) => s.code == code)
+            .firstOrNull;
+        if (stretch == null) return '/home';
+        final stage = state.pathParameters['stage'];
+        if (stretch.submitted.isEmpty &&
+            ['barricade', 'review'].contains(stage)) {
+          if (stretch.issuesError != null) return '/home/stretch/$code/active';
+          if (stage == 'review' && stretch.barricadeError() != null) {
+            return '/home/stretch/$code/barricade';
+          }
+        }
       }
       return null;
     },
@@ -150,7 +160,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  final repo = ref.read(repository);
+  final location = ref.read(assessmentLocation);
+  void syncTracking() {
+    final segments = router.routerDelegate.currentConfiguration.isEmpty
+        ? const <String>[]
+        : router.state.uri.pathSegments;
+    final eligible =
+        repo.role == 'Field Officer' &&
+        segments.length == 4 &&
+        segments[0] == 'home' &&
+        segments[1] == 'stretch' &&
+        ['active', 'record', 'barricade', 'review'].contains(segments[3]) &&
+        repo.assignedStretches.any(
+          (s) => s.code == segments[2] && s.progress > 0 && s.submitted.isEmpty,
+        );
+    location.select(eligible ? segments[2] : null);
+  }
+
+  repo.addListener(syncTracking);
+  router.routerDelegate.addListener(syncTracking);
+  ref.onDispose(() {
+    repo.removeListener(syncTracking);
+    router.routerDelegate.removeListener(syncTracking);
+    router.dispose();
+  });
   return router;
 });
 

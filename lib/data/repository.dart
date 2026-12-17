@@ -19,8 +19,22 @@ const coordinates = [
   '11.6710° N, 76.1185° E',
 ];
 
+class GpsFix {
+  final double latitude, longitude, accuracy;
+  final DateTime timestamp;
+  const GpsFix(this.latitude, this.longitude, this.accuracy, this.timestamp);
+
+  String get coordinates =>
+      '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}';
+  String get accuracyLabel => '${accuracy.toStringAsFixed(1)} m';
+  String get capturedAt => timestamp.toLocal().toString().split('.').first;
+}
+
 class Issue {
-  final String category, barrier, position, measure, date;
+  final String category, barrier, measure, date;
+  final String _samplePosition;
+  final GpsFix? gps;
+  String get position => gps?.coordinates ?? _samplePosition;
   final String customType, customBarrier;
   String get displayBarrier => customBarrier.isEmpty ? barrier : customBarrier;
   String get displayType =>
@@ -30,13 +44,14 @@ class Issue {
   const Issue(
     this.category,
     this.barrier,
-    this.position,
+    this._samplePosition,
     this.measure,
     this.length,
     this.photo,
     this.date, {
     this.customType = '',
     this.customBarrier = '',
+    this.gps,
   });
   String get title => length == 0
       ? displayType
@@ -55,7 +70,7 @@ class Stretch {
   int progress;
   String submitted, owner = 'NTR', repair = '';
   String decision = '', submitter = 'Arjun Nair';
-  bool repairs = false;
+  bool repairs = false, reviewConfirmed = false;
   bool? found;
   Map<String, List<int>> years = {};
   Stretch(
@@ -69,6 +84,26 @@ class Stretch {
   }) {
     found = progress == 0 ? null : issues.isNotEmpty;
   }
+  String? get issuesError => switch (found) {
+    null => 'Choose whether you found any issues.',
+    true when issues.isEmpty => 'Record at least one issue to continue.',
+    _ => null,
+  };
+
+  String? barricadeError({
+    Map<String, List<int>>? draftYears,
+    bool? draftRepairs,
+    String? draftRepair,
+  }) {
+    final selected = draftYears ?? years;
+    if (selected.isEmpty ||
+        selected.values.any((years) => years.isEmpty) ||
+        (draftRepairs ?? repairs) && (draftRepair ?? repair).trim().isEmpty) {
+      return 'Select a barrier and year for each type, and describe any repairs.';
+    }
+    return null;
+  }
+
   String get status => submitted.isNotEmpty
       ? 'Submitted'
       : progress == 0
@@ -195,10 +230,13 @@ class MockRepository extends ChangeNotifier {
     }
   }
 
-  void submit(Stretch s) => update(s, () {
-    s.submitter =
-        staff.where((u) => u.email == email).firstOrNull?.name ?? email;
-    s.submitted = today();
-    s.progress = 100;
-  });
+  void submit(Stretch s) {
+    if (s.issuesError != null || s.barricadeError() != null) return;
+    update(s, () {
+      s.submitter =
+          staff.where((u) => u.email == email).firstOrNull?.name ?? email;
+      s.submitted = today();
+      s.progress = 100;
+    });
+  }
 }

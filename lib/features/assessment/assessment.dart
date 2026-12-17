@@ -1,4 +1,158 @@
 import '../../shared/ui.dart';
+import '../../shared/location.dart';
+
+void openStep(
+  BuildContext c,
+  Stretch s,
+  int current,
+  int target, {
+  String? barricadeError,
+  VoidCallback? saveDraft,
+}) {
+  if (target == current || s.submitted.isNotEmpty) return;
+  final error = target > 0
+      ? s.issuesError ?? (target == 2 ? barricadeError : null)
+      : null;
+  if (error != null) {
+    ScaffoldMessenger.of(c)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error)));
+    return;
+  }
+  saveDraft?.call();
+  final stage = ['active', 'barricade', 'review'][target];
+  final path = '/home/stretch/${s.code}/$stage';
+  if (target > current) {
+    c.push(path);
+  } else {
+    c.go(path);
+  }
+}
+
+Widget assessmentSteps(
+  BuildContext c,
+  Stretch s,
+  int current, {
+  required String? barricadeError,
+  VoidCallback? saveDraft,
+}) => Panel([
+  Row(
+    children: [
+      for (final (index, label) in ['Issues', 'Barricade', 'Submit'].indexed)
+        Expanded(
+          child: Builder(
+            builder: (c) {
+              final locked =
+                  index > 0 &&
+                  (s.issuesError != null ||
+                      index == 2 && barricadeError != null);
+              final selected = index == current;
+              final completed =
+                  index < 2 &&
+                  !locked &&
+                  !selected &&
+                  (index == 0
+                      ? s.issuesError == null
+                      : barricadeError == null &&
+                            (current > index || s.progress >= 90));
+              final filled = selected || completed;
+              return Semantics(
+                selected: selected,
+                hint: locked
+                    ? 'Locked'
+                    : completed
+                    ? 'Completed'
+                    : null,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => openStep(
+                    c,
+                    s,
+                    current,
+                    index,
+                    barricadeError: barricadeError,
+                    saveDraft: saveDraft,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: motion(c),
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: filled
+                                ? blue
+                                : locked
+                                ? line
+                                : Colors.transparent,
+                            border: Border.all(color: locked ? line : blue),
+                          ),
+                          alignment: Alignment.center,
+                          child: AnimatedSwitcher(
+                            duration: motion(c),
+                            child: completed
+                                ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 17,
+                                  )
+                                : Text(
+                                    '${index + 1}',
+                                    style: TextStyle(
+                                      color: selected
+                                          ? Colors.white
+                                          : locked
+                                          ? Colors.blueGrey
+                                          : blue,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        Text(label),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+    ],
+  ),
+  TweenAnimationBuilder<double>(
+    duration: motion(c),
+    tween: Tween(begin: current / 3, end: (current + 1) / 3),
+    builder: (_, value, _) => LinearProgressIndicator(value: value),
+  ),
+]);
+
+class LiveAssessmentLocation extends ConsumerWidget {
+  const LiveAssessmentLocation({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final location = ref.watch(assessmentLocation);
+    final fix = location.fix;
+    return Panel([
+      title('Current GPS location'),
+      if (fix != null) ...[
+        Text(fix.coordinates, style: mono),
+        Text('Accuracy ${fix.accuracyLabel}'),
+        const Text('GPS position and recentering require a geographic map.'),
+      ] else
+        Text(location.error ?? 'Waiting for a GPS fix'),
+      if (location.error != null)
+        TextButton(
+          onPressed: location.retry,
+          child: const Text('Retry live GPS'),
+        ),
+    ]);
+  }
+}
 
 class Active extends ConsumerWidget {
   final Stretch s;
@@ -30,6 +184,7 @@ class Active extends ConsumerWidget {
         if (ok != true) return;
       }
       repo.update(s, () {
+        if (s.found != yes) s.reviewConfirmed = false;
         s.found = yes;
         if (!yes) s.issues.clear();
       });
@@ -38,7 +193,7 @@ class Active extends ConsumerWidget {
     return Screen(
       'Active Assessment',
       content([
-        progressSteps(0),
+        assessmentSteps(c, s, 0, barricadeError: s.barricadeError()),
         Panel([
           title('Did you find any issues on this stretch?'),
           for (final yes in [true, false])
@@ -84,13 +239,12 @@ class Active extends ConsumerWidget {
             ),
             for (final i in s.issues) issueTile(c, s, i),
           ]),
+        const LiveAssessmentLocation(),
       ]),
       stretch: s,
       footer: action(
         'Continue to barricade details',
-        s.found == null || (s.found == true && s.issues.isEmpty)
-            ? null
-            : () => c.push('/home/stretch/${s.code}/barricade'),
+        s.issuesError != null ? null : () => openStep(c, s, 0, 1),
       ),
     );
   }
@@ -110,8 +264,26 @@ class _Record extends ConsumerState<RecordIssue> {
       customBarrier = '',
       customType = '',
       measure = '',
-      length = '',
-      gps = '';
+      length = '';
+  GpsFix? gps;
+  bool capturing = false;
+  String? captureError;
+
+  Future<void> capture() async {
+    setState(() {
+      capturing = true;
+      captureError = null;
+    });
+    try {
+      final fix = await ref.read(deviceLocation).capture();
+      if (mounted) setState(() => gps = fix);
+    } catch (error) {
+      if (mounted) setState(() => captureError = locationError(error));
+    } finally {
+      if (mounted) setState(() => capturing = false);
+    }
+  }
+
   bool saved = false;
   int? image;
   Widget customField(
@@ -156,7 +328,7 @@ class _Record extends ConsumerState<RecordIssue> {
           !saved &&
           (category != 'Gap' ||
               barrier != barriers.first ||
-              gps.isNotEmpty ||
+              gps != null ||
               image != null ||
               length.isNotEmpty ||
               measure.isNotEmpty),
@@ -239,16 +411,30 @@ class _Record extends ConsumerState<RecordIssue> {
             ]),
             Panel([
               title('GPS coordinates'),
-              Text(
-                gps.isEmpty ? 'Sample location available' : gps,
-                style: mono,
-              ),
+              if (gps case final fix?) ...[
+                Text(fix.coordinates, style: mono),
+                Text('Accuracy ${fix.accuracyLabel}'),
+                Text('Captured ${fix.capturedAt}'),
+              ],
+              if (captureError case final error?)
+                Semantics(liveRegion: true, child: Text(error)),
               OutlinedButton.icon(
-                onPressed: () => setState(
-                  () => gps = coordinates[widget.s.issues.length % 3],
+                onPressed: capturing ? null : capture,
+                icon: capturing
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.my_location),
+                label: Text(
+                  capturing
+                      ? 'Capturing GPS location…'
+                      : captureError != null
+                      ? 'Retry GPS capture'
+                      : gps == null
+                      ? 'Capture GPS location'
+                      : 'Recapture GPS location',
                 ),
-                icon: const Icon(Icons.my_location),
-                label: const Text('Capture mock location'),
               ),
             ]),
             Panel([
@@ -290,39 +476,49 @@ class _Record extends ConsumerState<RecordIssue> {
           ]),
         ),
         stretch: widget.s,
-        footer: action('Save issue', () {
-          if (saved || !form.currentState!.validate()) return;
-          if (gps.isEmpty || image == null) {
-            ScaffoldMessenger.of(c).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Capture a mock location and choose a field image.',
-                ),
-              ),
-            );
-            return;
-          }
-          saved = true;
-          ref.read(repository).update(widget.s, () {
-            widget.s.issues.add(
-              Issue(
-                category,
-                barrier,
-                gps,
-                measure,
-                measured ? double.parse(length) : 0,
-                image!,
-                today(),
-                customBarrier: barrier == barriers.last
-                    ? customBarrier.trim()
-                    : '',
-                customType: category == 'Other' ? customType.trim() : '',
-              ),
-            );
-            widget.s.found = true;
-          });
-          c.pop();
-        }, Icons.check),
+        footer: action(
+          'Save issue',
+          capturing
+              ? null
+              : () {
+                  if (saved || !form.currentState!.validate()) return;
+                  if (gps == null || image == null) {
+                    ScaffoldMessenger.of(c).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Capture a GPS location and choose a field image.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  saved = true;
+                  ref.read(repository).update(widget.s, () {
+                    widget.s.issues.add(
+                      Issue(
+                        category,
+                        barrier,
+                        '',
+                        measure,
+                        measured ? double.parse(length) : 0,
+                        image!,
+                        today(),
+                        gps: gps,
+                        customBarrier: barrier == barriers.last
+                            ? customBarrier.trim()
+                            : '',
+                        customType: category == 'Other'
+                            ? customType.trim()
+                            : '',
+                      ),
+                    );
+                    widget.s.found = true;
+                    widget.s.reviewConfirmed = false;
+                  });
+                  c.pop();
+                },
+          Icons.check,
+        ),
       ),
     );
   }
@@ -342,6 +538,39 @@ class _Barricade extends ConsumerState<Barricade> {
   late bool repairs = widget.s.repairs;
   late String repair = widget.s.repair, owner = widget.s.owner;
   String error = '';
+  String? get validation => widget.s.barricadeError(
+    draftYears: years,
+    draftRepairs: repairs,
+    draftRepair: repair,
+  );
+
+  bool get draftChanged =>
+      repairs != widget.s.repairs ||
+      owner != widget.s.owner ||
+      repair != widget.s.repair ||
+      years.length != widget.s.years.length ||
+      years.entries.any(
+        (e) => e.value.join(',') != widget.s.years[e.key]?.join(','),
+      );
+
+  void saveDraft() {
+    final s = widget.s;
+    ref.read(repository).update(s, () {
+      if (draftChanged) s.reviewConfirmed = false;
+      s.years = {
+        for (final e in years.entries) e.key: [...e.value],
+      };
+      s.repairs = repairs;
+      s.repair = repair;
+      s.owner = owner;
+      if (validation == null) {
+        s.progress = 90;
+      } else if (s.progress == 90) {
+        s.progress = 65;
+      }
+    });
+  }
+
   Future<void> year(String b) async {
     final current = DateTime.now().year;
     final v = await showModalBottomSheet<int>(
@@ -372,18 +601,17 @@ class _Barricade extends ConsumerState<Barricade> {
   @override
   Widget build(BuildContext c) => DraftGuard(
     draft: 'barricade changes',
-    dirty:
-        repairs != widget.s.repairs ||
-        owner != widget.s.owner ||
-        repair != widget.s.repair ||
-        years.length != widget.s.years.length ||
-        years.entries.any(
-          (e) => e.value.join(',') != widget.s.years[e.key]?.join(','),
-        ),
+    dirty: draftChanged,
     child: Screen(
       'Barricade Details',
       content([
-        progressSteps(1),
+        assessmentSteps(
+          c,
+          widget.s,
+          1,
+          barricadeError: validation,
+          saveDraft: saveDraft,
+        ),
         Panel([
           title('Barricade types present'),
           const Text('Select all barrier types along this stretch.'),
@@ -456,6 +684,7 @@ class _Barricade extends ConsumerState<Barricade> {
             (v) => setState(() => owner = v),
           ),
         ]),
+        const LiveAssessmentLocation(),
       ]),
       stretch: widget.s,
       footer: Column(
@@ -464,24 +693,18 @@ class _Barricade extends ConsumerState<Barricade> {
           if (error.isNotEmpty)
             Text(error, style: const TextStyle(color: Colors.red)),
           action('Save barricade details', () {
-            if (years.isEmpty ||
-                years.values.any((v) => v.isEmpty) ||
-                repairs && repair.isEmpty) {
-              setState(
-                () => error = 'Select a barrier and year for each type, and describe any repairs.',
-              );
+            if (validation case final message?) {
+              setState(() => error = message);
               return;
             }
-            ref.read(repository).update(widget.s, () {
-              widget.s.years = {
-                for (final e in years.entries) e.key: [...e.value],
-              };
-              widget.s.repairs = repairs;
-              widget.s.repair = repairs ? repair : '';
-              widget.s.owner = owner;
-              widget.s.progress = 90;
-            });
-            c.push('/home/stretch/${widget.s.code}/review');
+            openStep(
+              c,
+              widget.s,
+              1,
+              2,
+              barricadeError: validation,
+              saveDraft: saveDraft,
+            );
           }),
         ],
       ),
@@ -498,22 +721,17 @@ Widget facts(Stretch s) => Column(
   ],
 );
 
-class Review extends ConsumerStatefulWidget {
+class Review extends ConsumerWidget {
   final Stretch s;
   const Review(this.s, {super.key});
-  @override
-  ConsumerState<Review> createState() => _Review();
-}
 
-class _Review extends ConsumerState<Review> {
-  bool confirmed = false;
   @override
-  Widget build(BuildContext c) {
-    final s = widget.s;
+  Widget build(BuildContext c, WidgetRef ref) {
+    final repo = ref.watch(repository);
     return Screen(
       'Review & Submit',
       content([
-        progressSteps(2),
+        assessmentSteps(c, s, 2, barricadeError: s.barricadeError()),
         Panel([
           Center(
             child: SizedBox.square(
@@ -548,7 +766,7 @@ class _Review extends ConsumerState<Review> {
           for (final i in s.issues) issueTile(c, s, i),
           if (s.issues.isEmpty) const Text('Barrier is intact'),
           TextButton.icon(
-            onPressed: () => c.go('/home/stretch/${s.code}/active'),
+            onPressed: () => openStep(c, s, 2, 0),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Edit issues'),
           ),
@@ -557,26 +775,30 @@ class _Review extends ConsumerState<Review> {
           title('Barricade details'),
           facts(s),
           TextButton.icon(
-            onPressed: () => c.pop(),
+            onPressed: () => openStep(c, s, 2, 1),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Edit barricade details'),
           ),
         ]),
         CheckboxListTile(
-          value: confirmed,
+          value: s.reviewConfirmed,
           title: const Text(
             'I have assessed the complete stretch and all issues are saved.',
           ),
-          onChanged: (v) => setState(() => confirmed = v!),
+          onChanged: (v) =>
+              repo.update(s, () => s.reviewConfirmed = v ?? false),
         ),
+        const LiveAssessmentLocation(),
       ]),
       stretch: s,
       footer: action(
         'Final Submit',
-        confirmed
+        s.reviewConfirmed && s.issuesError == null && s.barricadeError() == null
             ? () {
                 ref.read(repository).submit(s);
-                c.go('/home/stretch/${s.code}/submitted');
+                if (s.submitted.isNotEmpty) {
+                  c.go('/home/stretch/${s.code}/submitted');
+                }
               }
             : null,
         Icons.task_alt,

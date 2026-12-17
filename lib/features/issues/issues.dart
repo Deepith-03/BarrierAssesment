@@ -193,6 +193,10 @@ class IssueDetails extends StatelessWidget {
         info('Barricade type', i.displayBarrier),
         if (i.length > 0) info('Length', '${i.length} m'),
         info('GPS coordinates', i.position),
+        if (i.gps case final gps?) ...[
+          info('GPS accuracy', gps.accuracyLabel),
+          info('GPS captured', gps.capturedAt),
+        ],
       ]),
       Panel([
         title('Issue location'),

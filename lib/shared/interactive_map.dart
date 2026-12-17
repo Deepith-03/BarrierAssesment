@@ -621,7 +621,7 @@ class ImportedRoutePreview extends StatelessWidget {
     final paths = stretchPaths(stretch, [stretch]);
     final line = paths.reduce((a, b) => a.length >= b.length ? a : b);
     Offset position(Issue issue) {
-      // Captured locations are demo samples. Distribute them along the imported line.
+      // Place seeded sample issues along the illustration.
       final sample = coordinates.indexOf(issue.position);
       final t =
           ((sample < 0 ? stretch.issues.indexOf(issue) : sample) % 4 + 1) *
@@ -638,11 +638,12 @@ class ImportedRoutePreview extends StatelessWidget {
           CustomPaint(painter: _Routes(paths, blue)),
           if (layers)
             for (final issue in only == null ? stretch.issues : [only!])
-              Positioned(
-                left: b.maxWidth * position(issue).dx - 22,
-                top: b.maxHeight * position(issue).dy - 44,
-                child: IssuePin(issue, stretch, details: details),
-              ),
+              if (issue.gps == null)
+                Positioned(
+                  left: b.maxWidth * position(issue).dx - 22,
+                  top: b.maxHeight * position(issue).dy - 44,
+                  child: IssuePin(issue, stretch, details: details),
+                ),
         ],
       ),
     );

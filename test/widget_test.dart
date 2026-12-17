@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:barrier_assessment/main.dart';
+import 'package:barrier_assessment/shared/location.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:barrier_assessment/shared/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,12 +14,22 @@ void main() {
     if (find.byType(InteractiveMap).evaluate().isEmpty) await t.pumpAndSettle();
   }
 
-  Future<void> boot(WidgetTester t) async {
+  Future<void> boot(WidgetTester t, [FakeLocation? gps]) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     t.view.physicalSize = const Size(393, 852);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(const ProviderScope(child: BarrierApp()));
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deviceLocation.overrideWithValue(
+            DeviceLocation(gps ?? FakeLocation()),
+          ),
+        ],
+        child: const BarrierApp(),
+      ),
+    );
     await settle(t);
   }
 
@@ -155,7 +169,7 @@ void main() {
     );
     await t.enterText(input('Specify issue type'), 'Loose footing');
     await t.enterText(input('Specify barricade type'), 'Timber rail');
-    await tap(t, 'Capture mock location');
+    await tap(t, 'Capture GPS location');
     await tap(t, 'Demo capture');
     final measure = find.byType(TextFormField).last;
     await t.ensureVisible(measure);
@@ -239,7 +253,7 @@ void main() {
       await login(t);
       await tap(t, 'Resume');
       await tap(t, 'Add issue');
-      await tap(t, 'Capture mock location');
+      await tap(t, 'Capture GPS location');
       await t.binding.handlePopRoute();
       await settle(t);
       await tap(t, 'Keep editing');
@@ -345,7 +359,7 @@ void main() {
       await tap(t, 'Add issue');
       await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
       await settle(t);
-      await tap(t, 'Capture mock location');
+      await tap(t, 'Capture GPS location');
       await tap(t, 'Demo capture');
       final measure = find.byType(TextFormField).last;
       await t.ensureVisible(measure);
@@ -420,4 +434,230 @@ void main() {
       expect(find.text('Barricade Details'), findsOneWidget);
     },
   );
+
+  test('GPS authorization and capture use real platform results', () async {
+    final gps = FakeLocation()..enabled = false;
+    final device = DeviceLocation(gps);
+    await expectLater(
+      device.capture(),
+      throwsA(isA<LocationServiceDisabledException>()),
+    );
+    expect(gps.requests, 0);
+    gps.enabled = true;
+    gps.permission = LocationPermission.denied;
+    await expectLater(
+      device.capture(),
+      throwsA(
+        predicate(
+          (Object error) =>
+              locationError(error).contains('permission is required'),
+        ),
+      ),
+    );
+    expect(gps.requests, 1);
+    gps.permission = LocationPermission.deniedForever;
+    await expectLater(
+      device.capture(),
+      throwsA(
+        predicate(
+          (Object error) => locationError(error).contains('app settings'),
+        ),
+      ),
+    );
+    expect(gps.requests, 1);
+    gps.permission = LocationPermission.whileInUse;
+    gps.captureFailure = TimeoutException('test timeout');
+    await expectLater(device.capture(), throwsA(isA<TimeoutException>()));
+    expect(gps.captureSettings?.timeLimit, const Duration(seconds: 20));
+    expect(gps.captureSettings?.accuracy, LocationAccuracy.high);
+    gps.captureFailure = null;
+    final fix = await device.capture();
+    expect(fix.latitude, gps.position.latitude);
+    expect(fix.longitude, gps.position.longitude);
+    expect(fix.accuracy, gps.position.accuracy);
+    expect(fix.timestamp, gps.position.timestamp);
+  });
+
+  testWidgets('Failed GPS recapture retains the last successful fix', (
+    t,
+  ) async {
+    final gps = FakeLocation()
+      ..captureFailure = TimeoutException('test timeout');
+    await boot(t, gps);
+    await login(t);
+    await tap(t, 'Resume');
+    await tap(t, 'Add issue');
+    await tap(t, 'Capture GPS location');
+    expect(find.textContaining('GPS timed out'), findsOneWidget);
+    expect(find.text('11.123456, 76.654321'), findsNothing);
+    gps.captureFailure = null;
+    await tap(t, 'Retry GPS capture');
+    expect(find.text('11.123456, 76.654321'), findsOneWidget);
+    gps.enabled = false;
+    await tap(t, 'Recapture GPS location');
+    expect(find.textContaining('Turn on device location'), findsOneWidget);
+    expect(find.text('11.123456, 76.654321'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Live GPS has one subscription and follows the assessment lifecycle',
+    (t) async {
+      final gps = FakeLocation();
+      await boot(t, gps);
+      await login(t);
+      expect(gps.starts, 0);
+      await tap(t, 'Resume');
+      expect(gps.starts, 1);
+      expect(gps.trackSettings?.distanceFilter, 8);
+      expect(gps.trackSettings?.accuracy, LocationAccuracy.medium);
+      gps.updates.add(gps.position);
+      await settle(t);
+      expect(find.text('11.123456, 76.654321'), findsOneWidget);
+      expect(find.text('Accuracy 4.5 m'), findsOneWidget);
+      await tap(t, 'Barricade');
+      expect(gps.starts, 1);
+      expect(gps.stops, 0);
+      void background() {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      }
+
+      void foreground() {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      }
+
+      background();
+      await t.pump();
+      expect(gps.stops, 1);
+      foreground();
+      await settle(t);
+      expect(gps.starts, 2);
+      final scope = ProviderScope.containerOf(
+        t.element(find.byType(BarrierApp)),
+      );
+      final repo = scope.read(repository);
+      final router = scope.read(routerProvider);
+      router.go('/home');
+      await settle(t);
+      expect(gps.stops, 2);
+      await tap(t, 'Resume');
+      expect(gps.starts, 3);
+      repo.logout();
+      await settle(t);
+      expect(gps.stops, 3);
+      repo.login('arjun.nair@forestdept.gov.in', 'Field Officer');
+      router.go('/home');
+      await settle(t);
+      await tap(t, 'Resume');
+      expect(gps.starts, 4);
+      repo.submit(repo.assignedStretches.first);
+      await settle(t);
+      expect(gps.stops, 4);
+      background();
+      foreground();
+      await settle(t);
+      expect(gps.starts, 4);
+    },
+  );
+
+  testWidgets(
+    'Step navigation preserves drafts and revalidates earlier changes',
+    (t) async {
+      await boot(t);
+      await login(t);
+      await tap(t, 'Resume');
+      await tap(t, 'Submit');
+      expect(find.text('Review & Submit'), findsOneWidget);
+      await tap(t, 'Barricade');
+      expect(find.text('Barricade Details'), findsOneWidget);
+      await tap(t, 'Solar fence');
+      await tap(t, 'Submit');
+      expect(find.textContaining('Select a barrier and year'), findsOneWidget);
+      await tap(t, 'Issues');
+      await tap(t, 'No, barrier is intact');
+      await tap(t, 'Clear issues');
+      await tap(t, 'Yes, record issues');
+      await tap(t, 'Barricade');
+      expect(
+        find.text('Record at least one issue to continue.'),
+        findsOneWidget,
+      );
+      await tap(t, 'No, barrier is intact');
+      await tap(t, 'Barricade');
+      expect(
+        t
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, 'Solar fence'),
+            )
+            .value,
+        isTrue,
+      );
+      final solar = find.widgetWithText(CheckboxListTile, 'Solar fence');
+      await t.ensureVisible(solar);
+      await t.tap(solar);
+      await settle(t);
+      await tap(t, 'Submit');
+      expect(find.text('Review & Submit'), findsOneWidget);
+      expect(find.text('Barrier is intact'), findsOneWidget);
+    },
+  );
+}
+
+class FakeLocation extends GeolocatorPlatform {
+  bool enabled = true;
+  LocationPermission permission = LocationPermission.whileInUse;
+  Object? captureFailure;
+  int starts = 0, stops = 0, requests = 0;
+  LocationSettings? captureSettings, trackSettings;
+
+  late StreamController<Position> updates;
+
+  final position = Position(
+    latitude: 11.123456,
+    longitude: 76.654321,
+    timestamp: DateTime.utc(2026, 12, 17),
+    accuracy: 4.5,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: 0,
+    headingAccuracy: 0,
+    speed: 0,
+    speedAccuracy: 0,
+  );
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => enabled;
+
+  @override
+  Future<LocationPermission> checkPermission() async => permission;
+
+  @override
+  Future<LocationPermission> requestPermission() async {
+    requests++;
+    return permission;
+  }
+
+  @override
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async {
+    captureSettings = locationSettings;
+    if (captureFailure case final failure?) throw failure;
+    return position;
+  }
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    starts++;
+    trackSettings = locationSettings;
+    updates = StreamController<Position>(
+      onCancel: () async {
+        stops++;
+      },
+    );
+    return updates.stream;
+  }
 }

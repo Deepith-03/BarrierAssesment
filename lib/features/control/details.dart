@@ -169,6 +169,7 @@ class ControlDetails extends ConsumerWidget {
                           issue.length,
                           issue.photo,
                           issue.date,
+                          gps: issue.gps,
                           customType: customType,
                           customBarrier: customBarrier,
                         );
@@ -195,7 +196,7 @@ class ControlDetails extends ConsumerWidget {
       'decision': s.decision,
       'submitted': s.submitted,
       'constructionYears': s.years,
-      'repair': s.repair,
+      'repair': s.repairs ? s.repair : '',
       'owner': s.owner,
       'issues': [
         for (final i in s.issues)
@@ -203,6 +204,12 @@ class ControlDetails extends ConsumerWidget {
             'category': i.category,
             if (i.customType.isNotEmpty) 'customType': i.customType,
             'position': i.position,
+            if (i.gps case final gps?) ...{
+              'latitude': gps.latitude,
+              'longitude': gps.longitude,
+              'accuracy': gps.accuracy,
+              'timestamp': gps.timestamp.toUtc().toIso8601String(),
+            },
             'barrier': i.displayBarrier,
             'length': i.length,
             'measure': i.measure,
@@ -242,6 +249,10 @@ class ControlDetails extends ConsumerWidget {
           title: Text('${i + 1}. ${issue.title}'),
           subtitle: Text(issue.position, style: mono),
           children: [
+            if (issue.gps case final gps?) ...[
+              info('GPS accuracy', gps.accuracyLabel),
+              info('GPS captured', gps.capturedAt),
+            ],
             Text(issue.displayBarrier),
             Text(issue.measure),
             photo(issue.photo, height: 100),
