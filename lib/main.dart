@@ -26,7 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     pageBuilder: (c, state) => CustomTransitionPage(
       key: state.pageKey,
       child: build(state),
-      transitionDuration: motion(c),
+      transitionDuration: motion(c, path == '/issues' ? 380 : 200),
       reverseTransitionDuration: motion(c, 180),
       transitionsBuilder: (c, animation, secondary, child) {
         if (MediaQuery.disableAnimationsOf(c)) return child;

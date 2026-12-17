@@ -9,8 +9,7 @@ class Home extends ConsumerStatefulWidget {
 class _Home extends ConsumerState<Home> {
   String query = '', filter = 'All';
   int selected = 0;
-  double zoom = 1;
-  bool markers = true;
+
   @override
   Widget build(BuildContext c) {
     final repo = ref.watch(repository), all = repo.assignedStretches;
@@ -42,81 +41,31 @@ class _Home extends ConsumerState<Home> {
                 left: 0,
                 right: 0,
                 height: box.maxHeight * .69,
-                child: ClipRect(
-                  child: Stack(
+                child: InteractiveMap(
+                  (layers) => Stack(
                     fit: StackFit.expand,
                     children: [
-                      Transform.scale(
-                        scale: zoom,
-                        child: routePreview(markers ? s.issues : const []),
-                      ),
-                      if (markers)
+                      routePreview(layers ? s.issues : const []),
+                      if (layers)
                         Align(
                           alignment: const Alignment(-.25, -.04),
                           child: Chip(
-                            avatar: const Icon(
-                              Icons.hiking,
-                              color: Colors.white,
-                            ),
-                            backgroundColor: blue,
-                            label: Text(
-                              s.name,
-                              style: const TextStyle(color: Colors.white),
-                            ),
+                            avatar: const Icon(Icons.hiking, color: blue),
+                            label: Text(s.name),
                           ),
                         ),
-                      Positioned(
-                        top: 72,
-                        left: 16,
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.white,
-                          child: Icon(Icons.explore, color: blue),
-                        ),
-                      ),
-                      Positioned(
-                        right: 10,
-                        top: 68,
-                        child: Material(
-                          borderRadius: BorderRadius.circular(22),
-                          color: Colors.white,
-                          child: Column(
-                            children: [
-                              for (final item in [
-                                (
-                                  Icons.layers_outlined,
-                                  'Toggle route and issue labels',
-                                  () => setState(() => markers = !markers),
-                                ),
-                                (
-                                  Icons.my_location,
-                                  'Recenter preview',
-                                  () => setState(() => zoom = 1),
-                                ),
-                                (
-                                  Icons.add,
-                                  'Zoom in',
-                                  () => setState(
-                                    () => zoom = (zoom + .25).clamp(1, 2),
-                                  ),
-                                ),
-                                (
-                                  Icons.remove,
-                                  'Zoom out',
-                                  () => setState(
-                                    () => zoom = (zoom - .25).clamp(1, 2),
-                                  ),
-                                ),
-                              ])
-                                IconButton(
-                                  tooltip: item.$2,
-                                  onPressed: item.$3,
-                                  icon: Icon(item.$1, size: 20),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
+                  ),
+                  toolbarTop: 72,
+                ),
+              ),
+              const Positioned(
+                top: 72,
+                left: 12,
+                child: IgnorePointer(
+                  child: CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.explore, color: blue),
                   ),
                 ),
               ),
@@ -148,7 +97,7 @@ class _Home extends ConsumerState<Home> {
                   child: ListView.builder(
                     controller: controller,
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    itemCount: items.length + 1,
+                    itemCount: 2,
                     itemBuilder: (c, i) {
                       if (i == 0) {
                         return Column(
@@ -165,103 +114,116 @@ class _Home extends ConsumerState<Home> {
                             title('Assigned Stretches   ${items.length}'),
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
-                              child: Row(
-                                spacing: 6,
-                                children: [
-                                  for (final f in [
-                                    'All',
-                                    'Not started',
-                                    'In progress',
-                                    'Submitted',
-                                  ])
-                                    ChoiceChip(
-                                      label: Text(f),
-                                      selected: filter == f,
-                                      onSelected: (_) =>
-                                          setState(() => filter = f),
-                                    ),
+                              child: chips(
+                                [
+                                  'All',
+                                  'Not started',
+                                  'In progress',
+                                  'Submitted',
                                 ],
+                                filter,
+                                (v) => setState(() => filter = v),
                               ),
                             ),
-                            if (items.isEmpty)
-                              const Text('No matching stretches'),
                           ],
                         );
                       }
-                      final x = items[i - 1];
-                      void open() {
-                        setState(() => selected = all.indexOf(x));
-                        repo.update(x, () {
-                          if (x.progress == 0) x.progress = 10;
-                        });
-                        c.push(
-                          '/home/stretch/${x.code}/${x.submitted.isEmpty ? 'active' : 'submitted'}',
-                        );
-                      }
-
-                      return listEntrance(
+                      return filteredResults(
                         c,
-                        i - 1,
-                        Panel([
-                          InkWell(
-                            onTap: () =>
-                                setState(() => selected = all.indexOf(x)),
-                            child: Row(
-                              children: [
-                                SizedBox.square(
-                                  dimension: 48,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      SizedBox.expand(
-                                        child: TweenAnimationBuilder<double>(
-                                          duration: motion(c),
-                                          tween: Tween(
-                                            begin: 0,
-                                            end: x.progress / 100,
-                                          ),
-                                          builder: (_, v, _) =>
-                                              CircularProgressIndicator(
-                                                value: v,
-                                                backgroundColor: line,
+                        (filter, query),
+                        Column(
+                          children: [
+                            if (items.isEmpty)
+                              const Text('No matching stretches'),
+                            ...List.generate(items.length, (index) {
+                              final x = items[index];
+                              void open() {
+                                setState(() => selected = all.indexOf(x));
+                                repo.update(x, () {
+                                  if (x.progress == 0) x.progress = 10;
+                                });
+                                c.push(
+                                  '/home/stretch/${x.code}/${x.submitted.isEmpty ? 'active' : 'submitted'}',
+                                );
+                              }
+
+                              return listEntrance(
+                                c,
+                                index,
+                                Panel([
+                                  InkWell(
+                                    onTap: () => setState(
+                                      () => selected = all.indexOf(x),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        SizedBox.square(
+                                          dimension: 48,
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              SizedBox.expand(
+                                                child:
+                                                    TweenAnimationBuilder<
+                                                      double
+                                                    >(
+                                                      duration: motion(c),
+                                                      tween: Tween(
+                                                        begin: 0,
+                                                        end: x.progress / 100,
+                                                      ),
+                                                      builder: (_, v, _) =>
+                                                          CircularProgressIndicator(
+                                                            value: v,
+                                                            backgroundColor:
+                                                                line,
+                                                          ),
+                                                    ),
                                               ),
+                                              Text(
+                                                '${x.progress}%',
+                                                style: mono,
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      Text('${x.progress}%', style: mono),
-                                    ],
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                x.name,
+                                                style: heading.copyWith(
+                                                  fontSize: 15,
+                                                ),
+                                              ),
+                                              Text(x.code, style: mono),
+                                              Text(
+                                                '${x.km}   •   ${x.issues.length} issues',
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: open,
+                                          child: Text(
+                                            x.submitted.isNotEmpty
+                                                ? 'View'
+                                                : x.progress == 0
+                                                ? 'Start'
+                                                : 'Resume',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        x.name,
-                                        style: heading.copyWith(fontSize: 15),
-                                      ),
-                                      Text(x.code, style: mono),
-                                      Text(
-                                        '${x.km}   •   ${x.issues.length} issues',
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: open,
-                                  child: Text(
-                                    x.submitted.isNotEmpty
-                                        ? 'View'
-                                        : x.progress == 0
-                                        ? 'Start'
-                                        : 'Resume',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ]),
+                                ]),
+                              );
+                            }),
+                          ],
+                        ),
                       );
                     },
                   ),

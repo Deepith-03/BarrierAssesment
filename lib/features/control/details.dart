@@ -277,7 +277,12 @@ class ControlDetails extends ConsumerWidget {
             ]),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: SizedBox(height: 200, child: routePreview(s.issues)),
+            child: SizedBox(
+              height: 200,
+              child: InteractiveMap(
+                (layers) => routePreview(layers ? s.issues : const []),
+              ),
+            ),
           ),
           if (review)
             Panel([
@@ -293,6 +298,10 @@ class ControlDetails extends ConsumerWidget {
           Panel([
             ExpansionTile(
               initiallyExpanded: review,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              tilePadding: EdgeInsets.zero,
+              leading: const Icon(Icons.construction, color: blue),
               title: const Text('Barricade & repair details'),
               children: [
                 info('Barricade types', s.years.keys.join(', ')),
@@ -303,9 +312,14 @@ class ControlDetails extends ConsumerWidget {
                 info('Repairs undertaken', s.repairs ? s.repair : 'No'),
                 info('Barrier done by', s.owner),
                 if (editable)
-                  TextButton(
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      backgroundColor: const Color(0xffedf4ff),
+                      foregroundColor: blue,
+                    ),
+                    icon: const Icon(Icons.edit_outlined),
                     onPressed: () => edit(c, r, s),
-                    child: const Text('Edit barricade details'),
+                    label: const Text('Edit barricade details'),
                   ),
               ],
             ),
@@ -323,9 +337,16 @@ class ControlDetails extends ConsumerWidget {
               () => confirm(c, r, s, 'Approve'),
               Icons.verified,
             ),
-            OutlinedButton(
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red.shade800,
+                backgroundColor: Colors.red.shade50,
+                side: BorderSide(color: Colors.red.shade700),
+              ),
+              icon: const Icon(Icons.close),
               onPressed: () => confirm(c, r, s, 'Reject'),
-              child: const Text('Reject'),
+              label: const Text('Reject'),
             ),
           ],
         ]),

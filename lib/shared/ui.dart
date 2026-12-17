@@ -10,6 +10,7 @@ export 'package:flutter_riverpod/flutter_riverpod.dart';
 export 'package:go_router/go_router.dart';
 
 export '../data/repository.dart';
+export 'interactive_map.dart';
 
 const blue = Color(0xff0055ff),
     navy = Color(0xff101d40),
@@ -140,6 +141,7 @@ Widget info(String label, String value) => Padding(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(child: Text(label)),
+      const SizedBox(width: 12),
       Expanded(
         child: Text(
           value,
@@ -172,7 +174,22 @@ Widget chips(
   children: [
     for (final v in options)
       ChoiceChip(
-        label: Text(v),
+        chipAnimationStyle: ChipAnimationStyle(
+          selectAnimation: const AnimationStyle(
+            duration: Duration(milliseconds: 280),
+            curve: Curves.easeInOutCubic,
+          ),
+          avatarDrawerAnimation: const AnimationStyle(
+            duration: Duration(milliseconds: 280),
+            curve: Curves.easeInOutCubic,
+          ),
+        ),
+        label: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeInOutCubic,
+          style: TextStyle(color: selected == v ? blue : navy),
+          child: Text(v),
+        ),
         selected: selected == v,
         onSelected: (_) {
           if (v != selected) choose(v);
@@ -259,6 +276,35 @@ Widget listEntrance(BuildContext context, int index, Widget child) {
     child: child,
   );
 }
+
+Widget filteredResults(BuildContext c, Object selection, Widget child) =>
+    AnimatedSwitcher(
+      duration: motion(c, 330),
+      switchInCurve: Curves.easeInOutCubic,
+      switchOutCurve: Curves.easeInOutCubic,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topLeft,
+        children: [
+          if (previous.isNotEmpty)
+            IgnorePointer(
+              child: ExcludeSemantics(
+                child: HeroMode(enabled: false, child: previous.last),
+              ),
+            ),
+          ?current,
+        ],
+      ),
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: SlideTransition(
+          position: a.drive(
+            Tween(begin: const Offset(0, .016), end: Offset.zero),
+          ),
+          child: child,
+        ),
+      ),
+      child: KeyedSubtree(key: ValueKey(selection), child: child),
+    );
 
 class Tabs extends StatelessWidget {
   final int index;

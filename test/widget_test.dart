@@ -3,26 +3,96 @@ import 'package:barrier_assessment/shared/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  Future<void> settle(WidgetTester t) async {
+    await t.pump();
+    // A visible stretch marker has an intentional continuous pulse.
+    await t.pump(const Duration(milliseconds: 450));
+    if (find.byType(StretchMarkers).evaluate().isEmpty) await t.pumpAndSettle();
+  }
+
   Future<void> boot(WidgetTester t) async {
     t.view.physicalSize = const Size(393, 852);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
     await t.pumpWidget(const ProviderScope(child: BarrierApp()));
-    await t.pumpAndSettle();
+    await settle(t);
   }
 
   Future<void> tap(WidgetTester t, String label) async {
     final f = find.text(label).last;
     await t.ensureVisible(f);
     await t.tap(f);
-    await t.pumpAndSettle();
+    await settle(t);
   }
 
   Future<void> login(WidgetTester t) async {
     await t.enterText(find.byType(TextFormField).last, 'sample');
     await tap(t, 'Sign in');
   }
+
+  testWidgets(
+    'Control map pans, pinches, recenters and stops pulsing off route',
+    (t) async {
+      await boot(t);
+      final scope = ProviderScope.containerOf(
+        t.element(find.byType(BarrierApp)),
+      );
+      final repo = scope.read(repository);
+      repo.login(
+        repo.staff.firstWhere((s) => s.role == controlStaff).email,
+        'Control Room',
+      );
+      final router = scope.read(routerProvider);
+      router.go('/control');
+      await settle(t);
+      final viewer = find.byType(InteractiveViewer);
+      final transform = t
+          .widget<InteractiveViewer>(viewer)
+          .transformationController!;
+      final initial = transform.value.clone();
+      final origin = t.getTopLeft(viewer) + const Offset(160, 160);
+      await t.dragFrom(origin, const Offset(32, 28));
+      await settle(t);
+      expect(
+        transform.value.getTranslation().x,
+        isNot(initial.getTranslation().x),
+      );
+      final left = await t.startGesture(origin - const Offset(30, 0));
+      final right = await t.startGesture(origin + const Offset(30, 0));
+      await left.moveBy(const Offset(-30, 0));
+      await right.moveBy(const Offset(30, 0));
+      await t.pump();
+      await left.up();
+      await right.up();
+      expect(
+        transform.value.getMaxScaleOnAxis(),
+        greaterThan(initial.getMaxScaleOnAxis()),
+      );
+      expect(find.byTooltip('Zoom in').hitTestable(), findsNothing);
+      await t.tap(find.byTooltip('Map controls'));
+      await settle(t);
+      await t.tap(find.byTooltip('Recenter'));
+      await settle(t);
+      expect(transform.value.getMaxScaleOnAxis(), closeTo(1.25, .001));
+      await t.tap(find.byTooltip('Zoom in'));
+      await settle(t);
+      expect(transform.value.getMaxScaleOnAxis(), greaterThan(1.25));
+      await t.tap(find.byTooltip('Map controls'));
+      await settle(t);
+      expect(find.byTooltip('Zoom in').hitTestable(), findsNothing);
+      await t.ensureVisible(find.widgetWithText(ChoiceChip, 'Submitted'));
+      await t.tap(find.widgetWithText(ChoiceChip, 'Submitted'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text('East Ridge Perimeter'), findsOneWidget);
+      await settle(t);
+      expect(find.text('East Ridge Perimeter'), findsNothing);
+      router.push('/control/new');
+      await t.pumpAndSettle();
+      expect(t.binding.transientCallbackCount, 0);
+    },
+  );
 
   for (final size in [
     const Size(320, 640),
@@ -39,7 +109,7 @@ void main() {
       final router = scope.read(routerProvider);
       Future<void> visit(String path) async {
         router.go(path);
-        await t.pumpAndSettle();
+        await settle(t);
         expect(router.routerDelegate.currentConfiguration.uri.path, path);
         expect(t.takeException(), isNull, reason: path);
       }
@@ -89,11 +159,11 @@ void main() {
       await tap(t, 'Add issue');
       await tap(t, 'Capture mock location');
       await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
+      await settle(t);
       await tap(t, 'Keep editing');
       expect(find.text('Record Issue'), findsOneWidget);
       await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
+      await settle(t);
       await tap(t, 'Discard');
       expect(find.text('Recorded issues (3)'), findsOneWidget);
     },
@@ -118,14 +188,14 @@ void main() {
     await boot(t);
     await login(t);
     await t.enterText(find.byType(TextField), 'missing route');
-    await t.pumpAndSettle();
+    await settle(t);
     expect(find.text('No matching stretches'), findsOneWidget);
     await tap(t, 'My Issues');
     await t.enterText(find.byType(TextField), 'missing issue');
-    await t.pumpAndSettle();
+    await settle(t);
     expect(find.text('No matching issues'), findsOneWidget);
     await t.enterText(find.byType(TextField), '');
-    await t.pumpAndSettle();
+    await settle(t);
     expect(find.text('No matching issues'), findsNothing);
     expect(find.byType(Hero), findsWidgets);
   });
@@ -156,7 +226,7 @@ void main() {
     await tap(t, 'NTR-S-009');
     await tap(t, 'Save User');
     await t.enterText(find.byType(TextField), 'Anita');
-    await t.pumpAndSettle();
+    await settle(t);
     await tap(t, 'Manage');
     expect(find.text('Anita Rao'), findsOneWidget);
     await t.enterText(
@@ -167,9 +237,14 @@ void main() {
     expect(find.text('Anita Menon'), findsOneWidget);
     await tap(t, 'Manage');
     await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
+    await settle(t);
     await tap(t, 'Submissions');
     await tap(t, 'Review');
+    expect(
+      t.getTopLeft(find.widgetWithText(OutlinedButton, 'Reject')).dy -
+          t.getBottomLeft(find.widgetWithText(FilledButton, 'Approve')).dy,
+      closeTo(14, .01),
+    );
     await tap(t, 'Reject');
     await tap(t, 'Cancel');
     await tap(t, 'Approve');
@@ -187,7 +262,7 @@ void main() {
       await tap(t, 'Resume');
       await tap(t, 'Add issue');
       await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
-      await t.pumpAndSettle();
+      await settle(t);
       await tap(t, 'Capture mock location');
       await tap(t, 'Demo capture');
       final measure = find.byType(TextFormField).last;
@@ -213,7 +288,7 @@ void main() {
       expect(find.text('Barricade & repair details'), findsOneWidget);
       await tap(t, 'My Issues');
       await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
-      await t.pumpAndSettle();
+      await settle(t);
       expect(find.text('My Issues   2'), findsOneWidget);
       await tap(t, 'Railway barricade');
       expect(find.text('Issue Details'), findsOneWidget);
@@ -225,7 +300,7 @@ void main() {
       await tap(t, 'Submissions');
       expect(find.text('North Boundary Sector'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'North Boundary');
-      await t.pumpAndSettle();
+      await settle(t);
       await tap(t, 'With gaps');
       await tap(t, 'Review');
       await tap(t, 'Reject');
@@ -242,7 +317,7 @@ void main() {
       await boot(t);
       await login(t);
       await t.enterText(find.byType(TextField), 'East Ridge');
-      await t.pumpAndSettle();
+      await settle(t);
       expect(find.text('Resume'), findsNothing);
       await tap(t, 'Start');
       await tap(t, 'No, barrier is intact');
@@ -256,7 +331,7 @@ void main() {
       expect(find.text('Review & Submit'), findsOneWidget);
       expect(find.text('Barrier is intact'), findsOneWidget);
       await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
+      await settle(t);
       expect(find.text('Barricade Details'), findsOneWidget);
     },
   );

@@ -51,54 +51,67 @@ class _MyIssues extends ConsumerState<MyIssues> {
             ),
           ),
           Expanded(
-            child: AnimatedSwitcher(
-              duration: motion(c),
-              child: items.isEmpty
+            child: filteredResults(
+              c,
+              (filter, query),
+              items.isEmpty
                   ? const Center(child: Text('No matching issues'))
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: items.length,
                       itemBuilder: (c, n) {
                         final (s, i) = items[n];
-                        return listEntrance(
-                          c,
-                          n,
-                          Panel([
-                            InkWell(
-                              onTap: () => c.push(
-                                '/home/stretch/${s.code}/issue/${s.issues.indexOf(i)}',
-                              ),
-                              child: Row(
-                                children: [
-                                  issuePhoto(c, i, height: 78, width: 70),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        title(i.title),
-                                        Text(
-                                          s.status,
-                                          style: TextStyle(
-                                            color: s.submitted.isEmpty
-                                                ? blue
-                                                : Colors.green.shade800,
-                                          ),
-                                        ),
-                                        Text(i.barrier),
-                                        Text(
-                                          '${s.code} • ${i.position.split(',').first}',
-                                          style: mono,
-                                        ),
-                                      ],
+                        return SlideTransition(
+                          position:
+                              (ModalRoute.of(c)?.animation ??
+                                      kAlwaysCompleteAnimation)
+                                  .drive(CurveTween(curve: Curves.easeOutCubic))
+                                  .drive(
+                                    Tween(
+                                      begin: const Offset(0, .04),
+                                      end: Offset.zero,
                                     ),
                                   ),
-                                  const Icon(Icons.chevron_right),
-                                ],
+                          child: listEntrance(
+                            c,
+                            n,
+                            Panel([
+                              InkWell(
+                                onTap: () => c.push(
+                                  '/home/stretch/${s.code}/issue/${s.issues.indexOf(i)}',
+                                ),
+                                child: Row(
+                                  children: [
+                                    issuePhoto(c, i, height: 78, width: 70),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          title(i.title),
+                                          Text(
+                                            s.status,
+                                            style: TextStyle(
+                                              color: s.submitted.isEmpty
+                                                  ? blue
+                                                  : Colors.green.shade800,
+                                            ),
+                                          ),
+                                          Text(i.barrier),
+                                          Text(
+                                            '${s.code} • ${i.position.split(',').first}',
+                                            style: mono,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(Icons.chevron_right),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ]),
+                            ]),
+                          ),
                         );
                       },
                     ),
@@ -149,18 +162,21 @@ class IssueDetails extends StatelessWidget {
         SizedBox(
           height: 145,
           width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              terrain(),
-              Center(
-                child: Icon(
-                  Icons.location_pin,
-                  color: colors[categories.indexOf(i.category)],
-                  size: 36,
-                ),
-              ),
-            ],
+          child: InteractiveMap(
+            (layers) => Stack(
+              fit: StackFit.expand,
+              children: [
+                terrain(),
+                if (layers)
+                  Center(
+                    child: Icon(
+                      Icons.location_pin,
+                      color: colors[categories.indexOf(i.category)],
+                      size: 36,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ]),

@@ -56,8 +56,7 @@ class ControlHome extends ConsumerStatefulWidget {
 
 class _ControlHome extends ConsumerState<ControlHome> {
   String filter = 'All', query = '';
-  bool newest = true, labels = true;
-  double zoom = 1;
+  bool newest = true;
   Widget search(String hint) => TextField(
     onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
     decoration: InputDecoration(
@@ -135,8 +134,15 @@ class _ControlHome extends ConsumerState<ControlHome> {
               children: [
                 Positioned.fill(
                   bottom: b.maxHeight * .30,
-                  child: ClipRect(
-                    child: Transform.scale(scale: zoom, child: terrain()),
+                  child: InteractiveMap(
+                    (layers) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        terrain(),
+                        if (layers) StretchMarkers(r.stretches, stretches),
+                      ],
+                    ),
+                    toolbarTop: 72,
                   ),
                 ),
                 Positioned(
@@ -144,54 +150,6 @@ class _ControlHome extends ConsumerState<ControlHome> {
                   left: 16,
                   right: 16,
                   child: search('Search stretches'),
-                ),
-                if (labels)
-                  for (final (i, status)
-                      in stretches.map((s) => s.status).toSet().indexed)
-                    Positioned(
-                      left: 16.0 + (i % 2) * 90,
-                      top: 82 + i * 48.0,
-                      child: statusChip(status),
-                    ),
-                Positioned(
-                  top: 80,
-                  right: 12,
-                  child: Material(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Column(
-                      children: [
-                        for (final item in [
-                          (
-                            Icons.layers,
-                            'Toggle labels',
-                            () => setState(() => labels = !labels),
-                          ),
-                          (
-                            Icons.my_location,
-                            'Recenter',
-                            () => setState(() => zoom = 1),
-                          ),
-                          (
-                            Icons.add,
-                            'Zoom in',
-                            () =>
-                                setState(() => zoom = (zoom + .25).clamp(1, 2)),
-                          ),
-                          (
-                            Icons.remove,
-                            'Zoom out',
-                            () =>
-                                setState(() => zoom = (zoom - .25).clamp(1, 2)),
-                          ),
-                        ])
-                          IconButton(
-                            tooltip: item.$2,
-                            onPressed: item.$3,
-                            icon: Icon(item.$1),
-                          ),
-                      ],
-                    ),
-                  ),
                 ),
                 DraggableScrollableSheet(
                   initialChildSize: .54,
@@ -208,7 +166,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.all(16),
-                      itemCount: 1 + (stretches.isEmpty ? 1 : stretches.length),
+                      itemCount: 2,
                       itemBuilder: (c, index) {
                         if (index == 0) {
                           return Column(
@@ -237,34 +195,44 @@ class _ControlHome extends ConsumerState<ControlHome> {
                             ],
                           );
                         }
-                        if (stretches.isEmpty) {
-                          return const Text('No matching stretches');
-                        }
-                        final s = stretches[index - 1];
-                        return Panel([
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: title(s.name),
-                            subtitle: Text(
-                              '${s.code} \u2022 ${s.km}',
-                              style: mono,
-                            ),
-                            trailing: TextButton(
-                              onPressed: () =>
-                                  c.push('/control/stretch/${s.code}'),
-                              child: const Text('Open'),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                        return filteredResults(
+                          c,
+                          (filter, query),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              statusChip(s.status),
-                              Text('${s.issues.length} issues'),
+                              if (stretches.isEmpty)
+                                const Text('No matching stretches'),
+                              for (final s in stretches)
+                                Panel([
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: title(s.name),
+                                    subtitle: Text(
+                                      '${s.code} \u2022 ${s.km}',
+                                      style: mono,
+                                    ),
+                                    trailing: TextButton(
+                                      onPressed: () =>
+                                          c.push('/control/stretch/${s.code}'),
+                                      child: const Text('Open'),
+                                    ),
+                                  ),
+                                  Wrap(
+                                    spacing: 8,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      statusChip(s.status),
+                                      Text('${s.issues.length} issues'),
+                                    ],
+                                  ),
+                                  if (s.years.isNotEmpty)
+                                    Text(s.years.keys.join(', ')),
+                                ]),
                             ],
                           ),
-                          if (s.years.isNotEmpty) Text(s.years.keys.join(', ')),
-                        ]);
+                        );
                       },
                     ),
                   ),
@@ -275,35 +243,47 @@ class _ControlHome extends ConsumerState<ControlHome> {
           1 => content([
             search('Search submissions'),
             filters(['All dates', 'Last 7 days', 'With gaps']),
-            for (final s in submissions)
-              Panel([
-                Text('${s.code} • ${s.km}', style: mono),
-                title(s.name),
-                Text('${s.issues.length} issues • Total gap: ${lengthOf(s)} m'),
-                if (s.issues.isNotEmpty)
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final type in categories)
-                        if (s.issues.any((i) => i.category == type))
-                          Chip(
-                            label: Text(
-                              '${s.issues.where((i) => i.category == type).length} $type',
-                            ),
-                          ),
-                    ],
-                  ),
-                info('Officer', s.submitter),
-                info(
-                  s.decision.isEmpty ? 'Submitted' : s.decision,
-                  s.submitted,
-                ),
-                action(
-                  'Review',
-                  () => c.push('/control/submissions/${s.code}'),
-                ),
-              ]),
-            if (submissions.isEmpty) const Text('No matching submissions'),
+            filteredResults(
+              c,
+              (filter, query),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final s in submissions)
+                    Panel([
+                      Text('${s.code} • ${s.km}', style: mono),
+                      title(s.name),
+                      Text(
+                        '${s.issues.length} issues • Total gap: ${lengthOf(s)} m',
+                      ),
+                      if (s.issues.isNotEmpty)
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            for (final type in categories)
+                              if (s.issues.any((i) => i.category == type))
+                                Chip(
+                                  label: Text(
+                                    '${s.issues.where((i) => i.category == type).length} $type',
+                                  ),
+                                ),
+                          ],
+                        ),
+                      info('Officer', s.submitter),
+                      info(
+                        s.decision.isEmpty ? 'Submitted' : s.decision,
+                        s.submitted,
+                      ),
+                      action(
+                        'Review',
+                        () => c.push('/control/submissions/${s.code}'),
+                      ),
+                    ]),
+                  if (submissions.isEmpty)
+                    const Text('No matching submissions'),
+                ],
+              ),
+            ),
           ]),
           2 => content([
             search('Search users'),
@@ -320,25 +300,34 @@ class _ControlHome extends ConsumerState<ControlHome> {
                 '${r.staff.where((u) => u.status == temporary).length}',
               ),
             ]),
-            for (final u in users)
-              Panel([
-                title(u.name),
-                Text(u.email),
-                Text('${u.id} • ${u.role}', style: mono),
-                info(
-                  u.status,
-                  u.role == controlStaff
-                      ? 'All stretches'
-                      : '${u.assignments.length} stretches',
-                ),
-                action(
-                  'Manage',
-                  () => c.push(
-                    '/control/users/edit/${Uri.encodeComponent(u.id)}',
-                  ),
-                ),
-              ]),
-            if (users.isEmpty) const Text('No matching users'),
+            filteredResults(
+              c,
+              (filter, query),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final u in users)
+                    Panel([
+                      title(u.name),
+                      Text(u.email),
+                      Text('${u.id} • ${u.role}', style: mono),
+                      info(
+                        u.status,
+                        u.role == controlStaff
+                            ? 'All stretches'
+                            : '${u.assignments.length} stretches',
+                      ),
+                      action(
+                        'Manage',
+                        () => c.push(
+                          '/control/users/edit/${Uri.encodeComponent(u.id)}',
+                        ),
+                      ),
+                    ]),
+                  if (users.isEmpty) const Text('No matching users'),
+                ],
+              ),
+            ),
           ]),
           _ => content([
             Panel([

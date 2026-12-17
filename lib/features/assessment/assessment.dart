@@ -541,7 +541,9 @@ class Submitted extends StatelessWidget {
         SizedBox(
           height: 175,
           width: double.infinity,
-          child: routePreview(s.issues),
+          child: InteractiveMap(
+            (layers) => routePreview(layers ? s.issues : const []),
+          ),
         ),
         Text(
           '✓  Submitted ${s.submitted}',
