@@ -43,6 +43,7 @@ DateTime submittedOn(String value) {
 }
 
 String lengthOf(Stretch s) => s.issues
+    .where((i) => i.damage == null)
     .fold<double>(0, (n, i) => n + i.length)
     .toStringAsFixed(1)
     .replaceFirst(RegExp(r'\.0$'), '');

@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../shared/geo.dart';
+import '../../shared/damage.dart';
 import '../../shared/ui.dart';
 import '../../shared/location.dart';
 
@@ -245,7 +246,16 @@ class Active extends ConsumerWidget {
                 ),
               ],
             ),
-            for (final i in s.issues) issueTile(c, s, i),
+            for (final i in s.issues) ...[
+              issueTile(c, s, i),
+              if (i.category == 'Damage' && s.submitted.isEmpty)
+                DamageButton(s, i.damage, i.gps, (p) {
+                  ref.read(repository).update(s, () {
+                    s.issues[s.issues.indexOf(i)] = i.withDamage(p);
+                    s.reviewConfirmed = false;
+                  });
+                }),
+            ],
           ]),
         LiveAssessmentLocation(s),
       ]),
@@ -275,6 +285,34 @@ class _Record extends ConsumerState<RecordIssue> {
       length = '';
   GpsFix? gps;
   LatLng? manual;
+  DamagePortion? damage;
+  Future<void> chooseCategory(String next) async {
+    if (next == category) return;
+    if (damage != null) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Discard damaged portion?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Discard'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || discard != true) return;
+    }
+    setState(() {
+      category = next;
+      damage = null;
+    });
+  }
+
   Future<void> pick() async {
     final result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(builder: (_) => LocationPicker(widget.s, manual, gps)),
@@ -356,7 +394,14 @@ class _Record extends ConsumerState<RecordIssue> {
           child: content([
             Panel([
               title('Issue type'),
-              chips(categories, category, (v) => setState(() => category = v)),
+              chips(categories, category, chooseCategory),
+              if (category == 'Damage')
+                DamageButton(
+                  widget.s,
+                  damage,
+                  gps,
+                  (p) => setState(() => damage = p),
+                ),
               const SizedBox(height: 4),
               if (category == 'Other')
                 customField(
@@ -538,11 +583,12 @@ class _Record extends ConsumerState<RecordIssue> {
                         barrier,
                         '',
                         measure,
-                        measured ? double.parse(length) : 0,
+                        measured ? double.parse(length) : damage?.metres ?? 0,
                         image!,
                         today(),
                         gps: gps,
                         manual: manual,
+                        damage: damage,
                         customBarrier: barrier == barriers.last
                             ? customBarrier.trim()
                             : '',
@@ -802,6 +848,11 @@ class Review extends ConsumerWidget {
         ]),
         Panel([
           title('Recorded issues (${s.issues.length})'),
+          if (s.issues.any((i) => i.damage != null))
+            SizedBox(
+              height: 280,
+              child: InteractiveMap([s], selected: s, details: true),
+            ),
           for (final i in s.issues) issueTile(c, s, i),
           if (s.issues.isEmpty) const Text('Barrier is intact'),
           TextButton.icon(

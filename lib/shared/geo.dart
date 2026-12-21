@@ -91,3 +91,66 @@ String? warning(
 }) => d > threshold
     ? 'You are ${distanceLabel(d)} from $code. Check you are on the right stretch, or place the issue on the map.'
     : null;
+
+// Keep tied projections so overlapping sections and crossings can be disambiguated.
+List<RoutePoint> snapCandidates(LatLng tap, List<List<LatLng>> lines) {
+  final hits = <RoutePoint>[];
+  var best = double.infinity;
+  for (var section = 0; section < lines.length; section++) {
+    final line = lines[section];
+    for (var i = 1; i < line.length; i++) {
+      final a = line[i - 1], b = line[i], arc = angle(a, b);
+      if (arc == 0) continue;
+      final direction = bearing(a, b), d = angle(a, tap);
+      final along = m.atan2(
+        m.sin(d) * m.cos(bearing(a, tap) - direction),
+        m.cos(d),
+      );
+      final t = (along / arc).clamp(0.0, 1.0);
+      final point = t == 0
+          ? a
+          : t == 1
+          ? b
+          : destination(a, direction, along * radius);
+      final distance = angle(tap, point) * radius;
+      if (distance > best + 1e-6) continue;
+      if (distance < best - 1e-6) hits.clear();
+      best = m.min(best, distance);
+      final index = i - 1 + t;
+      if (hits.isEmpty ||
+          hits.last.section != section ||
+          (hits.last.index - index).abs() > 1e-9) {
+        hits.add((section: section, index: index, point: point));
+      }
+    }
+  }
+  return hits;
+}
+
+DamagePortion? traceDamage(
+  List<List<LatLng>> lines,
+  RoutePoint start,
+  RoutePoint end,
+) {
+  if (start.section != end.section || start.section >= lines.length) {
+    return null;
+  }
+  final reverse = start.index > end.index;
+  final a = reverse ? end : start, b = reverse ? start : end;
+  final points = [
+    a.point,
+    for (var i = a.index.floor() + 1; i < b.index; i++) lines[a.section][i],
+    b.point,
+  ];
+  var metres = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    metres += angle(points[i - 1], points[i]) * radius;
+  }
+  if (metres < 0.005) return null;
+  return DamagePortion(
+    start,
+    end,
+    reverse ? points.reversed.toList() : points,
+    metres,
+  );
+}

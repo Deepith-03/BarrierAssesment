@@ -191,7 +191,11 @@ class IssueDetails extends StatelessWidget {
         title('Assessment details'),
         info('Associated stretch', '${s.name} (${s.code})'),
         info('Barricade type', i.displayBarrier),
-        if (i.length > 0) info('Length', '${i.length} m'),
+        if (i.length > 0) info('Length', i.damage?.label ?? '${i.length} m'),
+        if (i.damage case final p?) ...[
+          info('Damage start', coordinateLabel(p.start.point)),
+          info('Damage end', coordinateLabel(p.end.point)),
+        ],
         info(
           i.manual != null
               ? 'Manual location'

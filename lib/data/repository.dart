@@ -36,7 +36,34 @@ class GpsFix {
   String get capturedAt => timestamp.toLocal().toString().split('.').first;
 }
 
+typedef RoutePoint = ({int section, double index, LatLng point});
+
+class DamagePortion {
+  final RoutePoint start, end;
+  final List<LatLng> points;
+  final double metres;
+  DamagePortion(this.start, this.end, List<LatLng> geometry, this.metres)
+    : points = List.unmodifiable(geometry);
+  String get label => '${metres.toStringAsFixed(2)} m';
+}
+
 class Issue {
+  final DamagePortion? damage;
+  Issue withDamage(DamagePortion value) => Issue(
+    category,
+    barrier,
+    _samplePosition,
+    measure,
+    value.metres,
+    photo,
+    date,
+    gps: gps,
+    manual: manual,
+    customType: customType,
+    customBarrier: customBarrier,
+    damage: value,
+  );
+
   final String category, barrier, measure, date;
   final String _samplePosition;
   final GpsFix? gps;
@@ -63,8 +90,11 @@ class Issue {
     this.customBarrier = '',
     this.gps,
     this.manual,
+    this.damage,
   });
-  String get title => length == 0
+  String get title => damage != null
+      ? '$displayType - ${damage!.label}'
+      : length == 0
       ? displayType
       : '$displayType • ${length.toString().replaceFirst(RegExp(r'\.0$'), '')} m';
 }

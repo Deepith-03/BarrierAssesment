@@ -16,6 +16,9 @@ class InteractiveMap extends StatefulWidget {
   final Issue? only;
   final GpsFix? fix;
   final LatLng? pin;
+  final DamagePortion? preview;
+  final LatLng? start;
+  final bool selectingDamage;
   final ValueChanged<LatLng>? onPick;
   final bool details;
   final double toolbarTop;
@@ -27,6 +30,9 @@ class InteractiveMap extends StatefulWidget {
     this.only,
     this.fix,
     this.pin,
+    this.preview,
+    this.start,
+    this.selectingDamage = false,
     this.onPick,
     this.details = false,
     this.toolbarTop = 4,
@@ -225,6 +231,12 @@ class _InteractiveMapState extends State<InteractiveMap>
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (c, b) {
+      final portions = [
+        ?widget.preview,
+        if (widget.onPick == null)
+          for (final issue in issues)
+            ?issue.damage,
+      ];
       size = b.biggest;
       final top = widget.toolbarTop;
       final popupWidth = math.min(202.0, size.width - 12);
@@ -253,7 +265,7 @@ class _InteractiveMapState extends State<InteractiveMap>
               ),
               children: [
                 if (mapTilesEnabled) tiles,
-                if (layers)
+                if (layers || widget.selectingDamage)
                   PolylineLayer(
                     polylines: [
                       for (final s in widget.stretches)
@@ -267,6 +279,18 @@ class _InteractiveMapState extends State<InteractiveMap>
                                 ? blue
                                 : statusStyle(s.status).$1,
                           ),
+                    ],
+                  ),
+                if ((layers || widget.selectingDamage) && portions.isNotEmpty)
+                  PolylineLayer(
+                    simplificationTolerance: 0,
+                    polylines: [
+                      for (final p in portions)
+                        Polyline(
+                          points: p.points,
+                          color: Colors.red,
+                          strokeWidth: 6,
+                        ),
                     ],
                   ),
                 if (fix case final gps?)
@@ -316,6 +340,13 @@ class _InteractiveMapState extends State<InteractiveMap>
                           ),
                         ),
                       ),
+                    if (layers || widget.selectingDamage) ...[
+                      if (widget.start case final point?) endpoint(point, true),
+                      for (final p in portions) ...[
+                        endpoint(p.start.point, true),
+                        endpoint(p.end.point, false),
+                      ],
+                    ],
                     if (widget.pin case final pin?)
                       Marker(
                         point: pin,
@@ -402,16 +433,19 @@ class _InteractiveMapState extends State<InteractiveMap>
                         child: expanded
                             ? Column(
                                 children: [
-                                  control(
-                                    'Toggle layers',
-                                    Icons.layers_outlined,
-                                    () => setState(() {
-                                      layers = !layers;
-                                      sync(
-                                        WidgetsBinding.instance.lifecycleState,
-                                      );
-                                    }),
-                                  ),
+                                  if (!widget.selectingDamage)
+                                    control(
+                                      'Toggle layers',
+                                      Icons.layers_outlined,
+                                      () => setState(() {
+                                        layers = !layers;
+                                        sync(
+                                          WidgetsBinding
+                                              .instance
+                                              .lifecycleState,
+                                        );
+                                      }),
+                                    ),
                                   control(
                                     'Recenter',
                                     Icons.center_focus_strong,
@@ -483,6 +517,22 @@ class _InteractiveMapState extends State<InteractiveMap>
         ],
       );
     },
+  );
+  Marker endpoint(LatLng point, bool start) => Marker(
+    point: point,
+    alignment: start ? Alignment.bottomLeft : Alignment.bottomRight,
+    width: 24,
+    height: 24,
+    child: IgnorePointer(
+      child: CircleAvatar(
+        backgroundColor: start ? Colors.green.shade800 : Colors.red.shade800,
+        child: Text(
+          start ? 'S' : 'E',
+          semanticsLabel: start ? 'Damage start' : 'Damage end',
+          style: const TextStyle(color: Colors.white, fontSize: 13),
+        ),
+      ),
+    ),
   );
   Marker statusMarker(Stretch s) {
     final style = statusStyle(s.status);

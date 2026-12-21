@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../shared/ui.dart';
+import '../../shared/damage.dart';
 import 'control.dart' show ControlNav, lengthOf;
 
 class ControlDetails extends ConsumerWidget {
@@ -46,6 +47,7 @@ class ControlDetails extends ConsumerWidget {
     int? index,
   ]) async {
     final issue = index == null ? null : s.issues[index];
+    var damage = issue?.damage;
     var customType = issue?.customType ?? '',
         customBarrier = issue?.customBarrier ?? '';
     var measure = issue?.measure ?? s.repair,
@@ -109,6 +111,13 @@ class ControlDetails extends ConsumerWidget {
                       onChanged: (v) => refresh(() => repairs = v),
                     ),
                   ],
+                  if (issue?.category == 'Damage')
+                    DamageButton(
+                      s,
+                      damage,
+                      issue?.gps,
+                      (p) => refresh(() => damage = p),
+                    ),
                   if (issue?.category == 'Other')
                     TextFormField(
                       initialValue: customType,
@@ -166,11 +175,12 @@ class ControlDetails extends ConsumerWidget {
                           issue.barrier,
                           issue.position,
                           measure,
-                          issue.length,
+                          damage?.metres ?? issue.length,
                           issue.photo,
                           issue.date,
                           gps: issue.gps,
                           manual: issue.manual,
+                          damage: damage,
                           customType: customType,
                           customBarrier: customBarrier,
                         );
@@ -214,6 +224,15 @@ class ControlDetails extends ConsumerWidget {
             },
             'barrier': i.displayBarrier,
             'length': i.length,
+            if (i.damage case final p?)
+              'damage': {
+                'section': p.start.section,
+                'metres': p.metres,
+                'geometry': [
+                  for (final point in p.points)
+                    [point.longitude, point.latitude],
+                ],
+              },
             'measure': i.measure,
           },
       ],

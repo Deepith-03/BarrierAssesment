@@ -23,3 +23,9 @@ flutter build apk --debug
 ```
 
 The Android build writes `build/app/outputs/flutter-apk/app-debug.apk`. The original Stitch exports are in `stitch_barrier_assessment_mobile_app/`.
+
+## Phase 2B.1 damage selection
+
+The bundled Stitch Record Issue mockup shows the category but no endpoint workflow. Portion selection is optional. GPS capture and a photo remain required. Tap twice in either direction on one KML LineString. Separate LineStrings are treated as independent even when they touch. At a tie, choose the section or segment. The second tap must snap to the same section. S and E mark the endpoints. Adjust either endpoint, undo or reset, then confirm. Back cancels edits.
+
+Lengths follow the original vertices using the Phase 2A spherical distance model. Distances rounding to zero at centimetre precision are rejected. Portions stay in memory with the issue, separate from GPS and manual pins. Edit saved portions in Active Assessment or through the existing Control Room edit form.
