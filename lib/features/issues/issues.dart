@@ -168,7 +168,12 @@ Widget issuePhoto(
   required double height,
   required double width,
 }) {
-  final image = photo(issue.photo, height: height, width: width);
+  final image = photo(
+    issue.photo,
+    path: issue.photoPath,
+    height: height,
+    width: width,
+  );
   return MediaQuery.disableAnimationsOf(c)
       ? image
       : Hero(tag: issue, child: image);

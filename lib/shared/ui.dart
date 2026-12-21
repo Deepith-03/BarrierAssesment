@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -251,15 +253,24 @@ Widget chips(
       ),
   ],
 );
-Widget photo(int n, {double? height, double? width}) => ClipRRect(
+Widget photo(int n, {String? path, double? height, double? width}) => ClipRRect(
   borderRadius: BorderRadius.circular(12),
-  child: SvgPicture.asset(
-    'assets/art/field$n.svg',
-    height: height,
-    width: width,
-    fit: BoxFit.cover,
-    semanticsLabel: 'Illustrative field image',
-  ),
+  child: path != null
+      ? Image.file(
+          File(path),
+          height: height,
+          width: width,
+          fit: BoxFit.cover,
+          cacheWidth: 1024,
+          errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+        )
+      : SvgPicture.asset(
+          'assets/art/field$n.svg',
+          height: height,
+          width: width,
+          fit: BoxFit.cover,
+          semanticsLabel: 'Illustrative field image',
+        ),
 );
 
 Widget listEntrance(BuildContext context, int index, Widget child) {
@@ -326,11 +337,13 @@ class Tabs extends StatelessWidget {
 }
 
 class DraftGuard extends StatelessWidget {
+  final VoidCallback? onDiscard;
   final bool dirty;
   final String draft;
   final Widget child;
   const DraftGuard({
     required this.dirty,
+    this.onDiscard,
     required this.draft,
     required this.child,
     super.key,
@@ -359,6 +372,7 @@ class DraftGuard extends StatelessWidget {
         ),
       );
       if (discard == true && c.mounted && ModalRoute.of(c)?.isCurrent == true) {
+        onDiscard?.call();
         Navigator.of(c).pop();
       }
     },

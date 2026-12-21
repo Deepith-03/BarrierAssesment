@@ -1,5 +1,7 @@
 import 'features/control/control.dart';
 
+import 'package:path_provider/path_provider.dart';
+
 import 'package:flutter/services.dart';
 
 import 'shared/ui.dart';
@@ -9,11 +11,18 @@ import 'features/stretches/home.dart';
 import 'features/issues/issues.dart';
 import 'features/assessment/assessment.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(systemBars);
-  runApp(const ProviderScope(child: BarrierApp()));
+  final dir = await getApplicationSupportDirectory();
+  final store = LocalStore(dir.path);
+  runApp(
+    ProviderScope(
+      overrides: [repository.overrideWith((ref) => MockRepository(store))],
+      child: const BarrierApp(),
+    ),
+  );
 }
 
 final routerProvider = Provider<GoRouter>((ref) {

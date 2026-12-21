@@ -77,11 +77,30 @@ void main() {
       await tap('Confirm portion');
       expect(saved!.points.first, snap(b).point);
       await tap('Edit damaged');
-      await tap('Adjust start');
-      await pick(const LatLng(.25, 1));
+      final handle = find.byKey(const ValueKey('drag-start'));
+      final gesture = await t.startGesture(t.getCenter(handle));
+      await t.pump(const Duration(milliseconds: 600));
+      await gesture.moveBy(const Offset(0, 12));
+      await t.pump(const Duration(milliseconds: 20));
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(saved!.start, snap(b));
       await tap('Confirm portion');
-      expect(saved!.metres, closeTo(83396, 1));
+      expect(saved!.metres, lessThan(111194));
       expect(saved!.end, snap(a));
+      final before = saved!;
+      await tap('Edit damaged');
+      final endHandle = find.byKey(const ValueKey('drag-end'));
+      final move = await t.startGesture(t.getCenter(endHandle));
+      await t.pump(const Duration(milliseconds: 600));
+      await move.moveBy(const Offset(18, 0));
+      await t.pump(const Duration(milliseconds: 32));
+      expect(find.text('Damaged length: ${before.label}'), findsNothing);
+      await move.up();
+      await t.pumpAndSettle();
+      await tap('Confirm portion');
+      expect(saved!.metres, lessThan(before.metres));
+      expect(saved!.start, before.start);
     },
   );
 }

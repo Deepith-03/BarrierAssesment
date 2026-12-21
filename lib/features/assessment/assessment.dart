@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../shared/geo.dart';
@@ -140,24 +143,33 @@ class LiveAssessmentLocation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final location = ref.watch(assessmentLocation);
-    final fix = location.fix;
     return Panel([
-      title('Current GPS location'),
-      if (fix != null) ...[
-        Text(fix.coordinates, style: mono),
-        Text('Accuracy ${fix.accuracyLabel}'),
-        distanceNotice(stretch, fix),
-      ] else
-        Text(location.error ?? 'Waiting for a GPS fix'),
-      if (location.error != null)
-        TextButton(
-          onPressed: location.retry,
-          child: const Text('Retry live GPS'),
-        ),
+      Consumer(
+        builder: (c, ref, _) {
+          final location = ref.watch(assessmentLocation);
+          final fix = location.fix;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title('Current GPS location'),
+              if (fix != null) ...[
+                Text(fix.coordinates, style: mono),
+                Text('Accuracy ${fix.accuracyLabel}'),
+                distanceNotice(stretch, fix),
+              ] else
+                Text(location.error ?? 'Waiting for a GPS fix'),
+              if (location.error != null)
+                TextButton(
+                  onPressed: location.retry,
+                  child: const Text('Retry live GPS'),
+                ),
+            ],
+          );
+        },
+      ),
       SizedBox(
         height: 225,
-        child: InteractiveMap([stretch], selected: stretch, fix: fix),
+        child: InteractiveMap([stretch], selected: stretch, live: true),
       ),
     ]);
   }
@@ -176,7 +188,7 @@ class Active extends ConsumerWidget {
           builder: (d) => AlertDialog(
             title: const Text('Mark this stretch intact?'),
             content: Text(
-              'This clears the ${s.issues.length} recorded issues from this mock assessment.',
+              'This clears the ${s.issues.length} recorded issues from this assessment.',
             ),
             actions: [
               TextButton(
@@ -307,7 +319,7 @@ class _Record extends ConsumerState<RecordIssue> {
       );
       if (!mounted || discard != true) return;
     }
-    setState(() {
+    modify(() {
       category = next;
       damage = null;
     });
@@ -317,29 +329,94 @@ class _Record extends ConsumerState<RecordIssue> {
     final result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(builder: (_) => LocationPicker(widget.s, manual, gps)),
     );
-    if (mounted && result != null) setState(() => manual = result);
+    if (mounted && result != null) modify(() => manual = result);
   }
 
   bool capturing = false;
   String? captureError;
 
   Future<void> capture() async {
-    setState(() {
+    modify(() {
       capturing = true;
       captureError = null;
     });
     try {
       final fix = await ref.read(deviceLocation).capture();
-      if (mounted) setState(() => gps = fix);
+      if (mounted) modify(() => gps = fix);
     } catch (error) {
-      if (mounted) setState(() => captureError = locationError(error));
+      if (mounted) modify(() => captureError = locationError(error));
     } finally {
-      if (mounted) setState(() => capturing = false);
+      if (mounted) modify(() => capturing = false);
     }
   }
 
   bool saved = false;
   int? image;
+  String? path;
+  @override
+  void initState() {
+    super.initState();
+    final d = ref.read(repository).draft(widget.s, 'issue');
+    if (d == null) return;
+    category = d['category'];
+    barrier = d['barrier'];
+    customBarrier = d['customBarrier'];
+    customType = d['customType'];
+    length = d['length'];
+    measure = d['measure'];
+    image = d['image'];
+    path = d['path'];
+    gps = decodeGps(d['gps']);
+    manual = d['manual'] == null ? null : decodePoint(d['manual']);
+    damage = decodeDamage(d['damage']);
+  }
+
+  void modify(VoidCallback change) {
+    setState(change);
+    if (!saved) {
+      ref.read(repository).writeDraft(widget.s, 'issue', {
+        'category': category,
+        'barrier': barrier,
+        'customBarrier': customBarrier,
+        'customType': customType,
+        'length': length,
+        'measure': measure,
+        'image': image,
+        'path': path,
+        'gps': gpsData(gps),
+        'manual': manual == null ? null : xy(manual!),
+        'damage': damageData(damage),
+      });
+    }
+  }
+
+  Future<void> choosePhoto(ImageSource source) async {
+    final store = ref.read(repository).store!;
+    try {
+      final file = await ImagePicker().pickImage(source: source);
+      if (file == null || !mounted) return;
+      final folder = await Directory('${store.root}/photos')
+          .create(recursive: true);
+      final target = File(
+        '${folder.path}/${DateTime.now().microsecondsSinceEpoch}.jpg',
+      );
+      await file.saveTo(target.path);
+      if (await target.length() == 0) throw const FormatException();
+      if (mounted) {
+        modify(() {
+          path = target.path;
+          image = 0;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save photo. Please retry.')),
+        );
+      }
+    }
+  }
+
   Widget customField(
     String label,
     String initial,
@@ -370,7 +447,7 @@ class _Record extends ConsumerState<RecordIssue> {
         ),
       ),
     );
-    if (mounted && n != null) setState(() => image = n);
+    if (mounted && n != null) modify(() => image = n);
   }
 
   @override
@@ -378,6 +455,7 @@ class _Record extends ConsumerState<RecordIssue> {
     final measured = ['Gap', 'Breach'].contains(category);
     return DraftGuard(
       draft: 'this issue',
+      onDiscard: () => ref.read(repository).writeDraft(widget.s, 'issue', null),
       dirty:
           !saved &&
           (category != 'Gap' ||
@@ -400,14 +478,14 @@ class _Record extends ConsumerState<RecordIssue> {
                   widget.s,
                   damage,
                   gps,
-                  (p) => setState(() => damage = p),
+                  (p) => modify(() => damage = p),
                 ),
               const SizedBox(height: 4),
               if (category == 'Other')
                 customField(
                   'Specify issue type',
                   customType,
-                  (v) => customType = v,
+                  (v) => modify(() => customType = v),
                 ),
               ListTile(
                 shape: RoundedRectangleBorder(
@@ -439,7 +517,7 @@ class _Record extends ConsumerState<RecordIssue> {
                     ),
                   );
                   if (mounted && choice != null) {
-                    setState(() => barrier = choice);
+                    modify(() => barrier = choice);
                   }
                 },
               ),
@@ -449,12 +527,13 @@ class _Record extends ConsumerState<RecordIssue> {
                     ? customField(
                         'Specify barricade type',
                         customBarrier,
-                        (v) => customBarrier = v,
+                        (v) => modify(() => customBarrier = v),
                       )
                     : const SizedBox.shrink(),
               ),
               if (measured)
                 TextFormField(
+                  initialValue: length,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
@@ -462,7 +541,7 @@ class _Record extends ConsumerState<RecordIssue> {
                     labelText: '$category length (meters)',
                     suffixText: 'm',
                   ),
-                  onChanged: (v) => setState(() => length = v),
+                  onChanged: (v) => modify(() => length = v),
                   validator: (v) {
                     final n = double.tryParse(v ?? '');
                     return n != null && n.isFinite && n > 0
@@ -506,7 +585,7 @@ class _Record extends ConsumerState<RecordIssue> {
               if (manual case final p?) ...[
                 Text('Manual issue location: ${coordinateLabel(p)}'),
                 TextButton(
-                  onPressed: () => setState(() => manual = null),
+                  onPressed: () => modify(() => manual = null),
                   child: const Text('Use GPS for issue'),
                 ),
                 if (gps == null) const Text('GPS capture is still required.'),
@@ -523,20 +602,27 @@ class _Record extends ConsumerState<RecordIssue> {
             Panel([
               title('Issue photograph'),
               if (image != null)
-                photo(image!, height: 150, width: double.infinity),
+                photo(image!, path: path, height: 150, width: double.infinity),
               Wrap(
                 spacing: 8,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () =>
-                        setState(() => image = ((image ?? -1) + 1) % 3),
+                    onPressed: ref.read(repository).store != null
+                        ? () => choosePhoto(ImageSource.camera)
+                        : () => modify(() => image = ((image ?? -1) + 1) % 3),
                     icon: const Icon(Icons.camera_alt_outlined),
                     label: Text(
-                      image == null ? 'Demo capture' : 'Retake sample',
+                      ref.read(repository).store != null
+                          ? (image == null ? 'Take photo' : 'Retake photo')
+                          : image == null
+                          ? 'Demo capture'
+                          : 'Retake sample',
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: gallery,
+                    onPressed: ref.read(repository).store != null
+                        ? () => choosePhoto(ImageSource.gallery)
+                        : gallery,
                     icon: const Icon(Icons.photo_library_outlined),
                     label: const Text('Gallery'),
                   ),
@@ -545,12 +631,13 @@ class _Record extends ConsumerState<RecordIssue> {
             ]),
             Panel([
               TextFormField(
+                initialValue: measure,
                 minLines: 2,
                 maxLines: 5,
                 decoration: const InputDecoration(
                   labelText: 'Suggested remedial measure',
                 ),
-                onChanged: (v) => setState(() => measure = v.trim()),
+                onChanged: (v) => modify(() => measure = v.trim()),
                 validator: (v) => v == null || v.trim().isEmpty
                     ? 'Describe the suggested repair'
                     : null,
@@ -565,7 +652,9 @@ class _Record extends ConsumerState<RecordIssue> {
               ? null
               : () {
                   if (saved || !form.currentState!.validate()) return;
-                  if (gps == null || image == null) {
+                  if (gps == null ||
+                      image == null ||
+                      (path != null && !File(path!).existsSync())) {
                     ScaffoldMessenger.of(c).showSnackBar(
                       const SnackBar(
                         content: Text(
@@ -588,6 +677,7 @@ class _Record extends ConsumerState<RecordIssue> {
                         today(),
                         gps: gps,
                         manual: manual,
+                        photoPath: path,
                         damage: damage,
                         customBarrier: barrier == barriers.last
                             ? customBarrier.trim()
@@ -599,7 +689,7 @@ class _Record extends ConsumerState<RecordIssue> {
                     );
                     widget.s.found = true;
                     widget.s.reviewConfirmed = false;
-                  });
+                  }, clearDraft: 'issue');
                   c.pop();
                 },
           Icons.check,
@@ -617,6 +707,30 @@ class Barricade extends ConsumerStatefulWidget {
 }
 
 class _Barricade extends ConsumerState<Barricade> {
+  @override
+  void initState() {
+    super.initState();
+    final d = ref.read(repository).draft(widget.s, 'barrier');
+    if (d != null) {
+      years
+        ..clear()
+        ..addAll(decodeYears(d['years']));
+      repairs = d['repairs'];
+      repair = d['repair'];
+      owner = d['owner'];
+    }
+  }
+
+  void modify(VoidCallback change) {
+    setState(change);
+    ref.read(repository).writeDraft(widget.s, 'barrier', {
+      'years': years,
+      'repairs': repairs,
+      'repair': repair,
+      'owner': owner,
+    });
+  }
+
   late final years = {
     for (final e in widget.s.years.entries) e.key: [...e.value],
   };
@@ -653,7 +767,7 @@ class _Barricade extends ConsumerState<Barricade> {
       } else if (s.progress == 90) {
         s.progress = 65;
       }
-    });
+    }, clearDraft: 'barrier');
   }
 
   Future<void> year(String b) async {
@@ -679,13 +793,14 @@ class _Barricade extends ConsumerState<Barricade> {
       ),
     );
     if (mounted && v != null && !years[b]!.contains(v)) {
-      setState(() => years[b]!.add(v));
+      modify(() => years[b]!.add(v));
     }
   }
 
   @override
   Widget build(BuildContext c) => DraftGuard(
     draft: 'barricade changes',
+    onDiscard: () => ref.read(repository).writeDraft(widget.s, 'barrier', null),
     dirty: draftChanged,
     child: Screen(
       'Barricade Details',
@@ -714,7 +829,7 @@ class _Barricade extends ConsumerState<Barricade> {
                 ][n],
               ),
               value: years.containsKey(b),
-              onChanged: (v) => setState(() {
+              onChanged: (v) => modify(() {
                 if (v == true) {
                   years[b] = [];
                 } else {
@@ -734,7 +849,7 @@ class _Barricade extends ConsumerState<Barricade> {
                   for (final y in e.value)
                     InputChip(
                       label: Text('$y'),
-                      onDeleted: () => setState(() => e.value.remove(y)),
+                      onDeleted: () => modify(() => e.value.remove(y)),
                     ),
                   ActionChip(
                     label: const Text('Add year'),
@@ -750,14 +865,14 @@ class _Barricade extends ConsumerState<Barricade> {
           chips(
             ['Yes', 'No'],
             repairs ? 'Yes' : 'No',
-            (v) => setState(() => repairs = v == 'Yes'),
+            (v) => modify(() => repairs = v == 'Yes'),
           ),
           if (repairs)
             TextFormField(
               initialValue: repair,
               minLines: 2,
               maxLines: 4,
-              onChanged: (v) => setState(() => repair = v.trim()),
+              onChanged: (v) => modify(() => repair = v.trim()),
               decoration: const InputDecoration(labelText: 'Repair summary'),
             ),
         ]),
@@ -766,7 +881,7 @@ class _Barricade extends ConsumerState<Barricade> {
           chips(
             ['Territorial', 'NTR', 'Others'],
             owner,
-            (v) => setState(() => owner = v),
+            (v) => modify(() => owner = v),
           ),
         ]),
         LiveAssessmentLocation(widget.s),
@@ -779,7 +894,7 @@ class _Barricade extends ConsumerState<Barricade> {
             Text(error, style: const TextStyle(color: Colors.red)),
           action('Save barricade details', () {
             if (validation case final message?) {
-              setState(() => error = message);
+              modify(() => error = message);
               return;
             }
             openStep(
@@ -844,7 +959,7 @@ class Review extends ConsumerWidget {
           const Text(
             'All required sections are filled. Confirm below to submit.',
           ),
-          const Text('Demo submission is held in this session.'),
+          const Text('Submission is stored on this device.'),
         ]),
         Panel([
           title('Recorded issues (${s.issues.length})'),
@@ -975,7 +1090,8 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
             child: InteractiveMap(
               [widget.stretch],
               selected: widget.stretch,
-              fix: ref.watch(assessmentLocation).fix ?? widget.captured,
+              live: true,
+              fix: widget.captured,
               pin: pin,
               onPick: (p) => setState(() => pin = p),
             ),

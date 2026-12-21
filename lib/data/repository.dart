@@ -1,10 +1,16 @@
 import 'package:latlong2/latlong.dart' show LatLng;
 
+import 'dart:convert';
+
+import 'package:sqlite3/sqlite3.dart';
+
 import 'staff.dart';
 export 'staff.dart';
 
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter/foundation.dart';
+
+part 'local.dart';
 
 const categories = ['Gap', 'Damage', 'Breach', 'Other'];
 const barriers = [
@@ -62,6 +68,7 @@ class Issue {
     customType: customType,
     customBarrier: customBarrier,
     damage: value,
+    photoPath: photoPath,
   );
 
   final String category, barrier, measure, date;
@@ -78,6 +85,7 @@ class Issue {
       category == 'Other' && customType.isNotEmpty ? customType : category;
   final double length;
   final int photo;
+  final String? photoPath;
   const Issue(
     this.category,
     this.barrier,
@@ -91,6 +99,7 @@ class Issue {
     this.gps,
     this.manual,
     this.damage,
+    this.photoPath,
   });
   String get title => damage != null
       ? '$displayType - ${damage!.label}'
@@ -155,6 +164,21 @@ class Stretch {
 final repository = ChangeNotifierProvider((ref) => MockRepository());
 
 class MockRepository extends ChangeNotifier {
+  final LocalStore? store;
+  MockRepository([this.store]) {
+    store?.restore(this);
+  }
+  String draftKey(Stretch s, String form) =>
+      jsonEncode([currentStaff?.id ?? email, s.code, form]);
+  Map? draft(Stretch s, String form) => store?.draft(draftKey(s, form));
+  void writeDraft(Stretch s, String form, Map? data) =>
+      store?.writeDraft(draftKey(s, form), data);
+  @override
+  void notifyListeners() {
+    store?.save(this);
+    super.notifyListeners();
+  }
+
   String email = '', role = '';
   final stretches = [
     Stretch('North Boundary Sector', 'NTR-S-0020', '4.8 km', 65, [
@@ -228,6 +252,7 @@ class MockRepository extends ChangeNotifier {
 
   void saveUser(Staff? previous, Staff next) {
     if (previous == null) {
+      if (staff.any((u) => u.id == next.id)) return;
       staff.add(next);
     } else {
       if (currentStaff == previous) email = next.email;
@@ -237,7 +262,8 @@ class MockRepository extends ChangeNotifier {
   }
 
   void importStretches(List<Stretch> additions) {
-    stretches.addAll(additions);
+    final codes = stretches.map((s) => s.code).toSet();
+    stretches.addAll(additions.where((s) => codes.add(s.code)));
     notifyListeners();
   }
 
@@ -255,18 +281,19 @@ class MockRepository extends ChangeNotifier {
   void login(String address, String selected) {
     email = address;
     role = selected;
-    notifyListeners();
+    super.notifyListeners();
   }
 
   void logout() {
     email = '';
     role = '';
-    notifyListeners();
+    super.notifyListeners();
   }
 
-  void update(Stretch s, void Function() change) {
+  void update(Stretch s, void Function() change, {String? clearDraft}) {
     if (s.submitted.isEmpty) {
       change();
+      if (clearDraft != null) store?.pendingClear = draftKey(s, clearDraft);
       notifyListeners();
     }
   }

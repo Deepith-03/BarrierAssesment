@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'geo.dart';
+import 'offline.dart';
 import 'location.dart';
 
 import 'dart:math' as math;
@@ -15,7 +16,9 @@ class InteractiveMap extends StatefulWidget {
   final Stretch? selected;
   final Issue? only;
   final GpsFix? fix;
+  final bool live;
   final LatLng? pin;
+  final Widget? overlay;
   final DamagePortion? preview;
   final LatLng? start;
   final bool selectingDamage;
@@ -29,7 +32,9 @@ class InteractiveMap extends StatefulWidget {
     this.selected,
     this.only,
     this.fix,
+    this.live = false,
     this.pin,
+    this.overlay,
     this.preview,
     this.start,
     this.selectingDamage = false,
@@ -91,7 +96,13 @@ class _InteractiveMapState extends State<InteractiveMap>
   bool expanded = false, layers = true;
   GpsFix? captured;
   bool locating = false;
-  GpsFix? get fix => widget.fix ?? captured;
+  GpsFix? get liveFix => widget.live
+      ? ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(assessmentLocation).fix
+      : null;
+  GpsFix? get fix => liveFix ?? widget.fix ?? captured;
   DateTime? lastTileError;
   late final tiles = TileLayer(
     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -177,6 +188,7 @@ class _InteractiveMapState extends State<InteractiveMap>
     try {
       locating = true;
       final current =
+          liveFix ??
           widget.fix ??
           await ProviderScope.containerOf(
             context,
@@ -234,8 +246,7 @@ class _InteractiveMapState extends State<InteractiveMap>
       final portions = [
         ?widget.preview,
         if (widget.onPick == null)
-          for (final issue in issues)
-            ?issue.damage,
+          for (final issue in issues) ?issue.damage,
       ];
       size = b.biggest;
       final top = widget.toolbarTop;
@@ -264,7 +275,23 @@ class _InteractiveMapState extends State<InteractiveMap>
                 onTap: (_, p) => widget.onPick?.call(p),
               ),
               children: [
-                if (mapTilesEnabled) tiles,
+                if (mapTilesEnabled)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final store = ref.read(repository).store,
+                          selected = widget.selected;
+                      if (store == null || selected == null) return tiles;
+                      return ValueListenableBuilder(
+                        valueListenable: store.packageRevision,
+                        builder: (_, _, _) {
+                          final path = store.package(selected.code);
+                          return path == null
+                              ? tiles
+                              : LocalTiles(path, key: ValueKey(path));
+                        },
+                      );
+                    },
+                  ),
                 if (layers || widget.selectingDamage)
                   PolylineLayer(
                     polylines: [
@@ -293,19 +320,49 @@ class _InteractiveMapState extends State<InteractiveMap>
                         ),
                     ],
                   ),
-                if (fix case final gps?)
-                  CircleLayer(
-                    circles: [
-                      CircleMarker(
-                        point: gps.point,
-                        radius: gps.accuracy,
-                        useRadiusInMeter: true,
-                        color: blue.withValues(alpha: .14),
-                        borderColor: blue,
-                        borderStrokeWidth: 1,
-                      ),
-                    ],
-                  ),
+                Consumer(
+                  builder: (c, ref, _) {
+                    final gps = widget.live
+                        ? (ref.watch(assessmentLocation).fix ??
+                              widget.fix ??
+                              captured)
+                        : fix;
+                    if (gps == null) return const SizedBox.shrink();
+                    return Stack(
+                      children: [
+                        CircleLayer(
+                          circles: [
+                            CircleMarker(
+                              point: gps.point,
+                              radius: gps.accuracy,
+                              useRadiusInMeter: true,
+                              color: blue.withValues(alpha: .14),
+                              borderColor: blue,
+                              borderStrokeWidth: 1,
+                            ),
+                          ],
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: gps.point,
+                              child: const Center(
+                                child: CircleAvatar(
+                                  radius: 10,
+                                  backgroundColor: Colors.white,
+                                  child: CircleAvatar(
+                                    radius: 7,
+                                    backgroundColor: blue,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 MarkerLayer(
                   rotate: true,
                   markers: [
@@ -326,20 +383,6 @@ class _InteractiveMapState extends State<InteractiveMap>
                               details: widget.details,
                             ),
                           ),
-                    if (fix case final gps?)
-                      Marker(
-                        point: gps.point,
-                        child: const Center(
-                          child: CircleAvatar(
-                            radius: 10,
-                            backgroundColor: Colors.white,
-                            child: CircleAvatar(
-                              radius: 7,
-                              backgroundColor: blue,
-                            ),
-                          ),
-                        ),
-                      ),
                     if (layers || widget.selectingDamage) ...[
                       if (widget.start case final point?) endpoint(point, true),
                       for (final p in portions) ...[
@@ -361,6 +404,7 @@ class _InteractiveMapState extends State<InteractiveMap>
                       ),
                   ],
                 ),
+                ?widget.overlay,
               ],
             ),
           ),

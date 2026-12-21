@@ -1,4 +1,5 @@
 import '../../shared/ui.dart';
+import '../../shared/offline.dart';
 
 class Home extends ConsumerStatefulWidget {
   const Home({super.key});
@@ -111,6 +112,21 @@ class _Home extends ConsumerState<Home> {
                   onChanged: (v) => setState(() => query = v),
                   decoration: InputDecoration(
                     hintText: 'Search stretches',
+                    suffixIcon: shown == null || repo.store == null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Offline map',
+                            icon: const Icon(
+                              Icons.download_for_offline_outlined,
+                            ),
+                            onPressed: () => Navigator.push(
+                              c,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PackagePanel(repo.store!, shown),
+                              ),
+                            ),
+                          ),
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(32),

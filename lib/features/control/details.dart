@@ -180,6 +180,7 @@ class ControlDetails extends ConsumerWidget {
                           issue.date,
                           gps: issue.gps,
                           manual: issue.manual,
+                          photoPath: issue.photoPath,
                           damage: damage,
                           customType: customType,
                           customBarrier: customBarrier,
@@ -278,7 +279,7 @@ class ControlDetails extends ConsumerWidget {
             ],
             Text(issue.displayBarrier),
             Text(issue.measure),
-            photo(issue.photo, height: 100),
+            photo(issue.photo, path: issue.photoPath, height: 100),
             if (editable)
               TextButton(
                 onPressed: () => edit(c, r, s, i),
