@@ -1,3 +1,6 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:barrier_assessment/features/control/forms.dart';
+
 import 'dart:async';
 
 import 'package:barrier_assessment/main.dart';
@@ -7,6 +10,7 @@ import 'package:barrier_assessment/shared/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  mapTilesEnabled = false;
   Future<void> settle(WidgetTester t) async {
     await t.pump();
     // A visible stretch marker has an intentional continuous pulse.
@@ -53,6 +57,10 @@ void main() {
         t.element(find.byType(BarrierApp)),
       );
       final repo = scope.read(repository);
+      repo.stretches[1] = parseRoute(
+        'NTR-S-009.kml',
+        '<kml><Placemark><name>East Ridge Perimeter</name><LineString><coordinates>76,11 76,11.029</coordinates></LineString></Placemark></kml>',
+      );
       repo.login(
         repo.staff.firstWhere((s) => s.role == controlStaff).email,
         'Control Room',
@@ -60,23 +68,10 @@ void main() {
       final router = scope.read(routerProvider);
       router.go('/control');
       await settle(t);
-      final viewer = find.byType(InteractiveViewer);
-      final transform = t
-          .widget<InteractiveViewer>(viewer)
-          .transformationController!;
-      final east = repo.stretches.firstWhere((s) => s.code == 'NTR-S-009');
-      final path = stretchPaths(east, repo.stretches).single;
-      final scene = t.getRect(find.byType(StretchMarkers));
-      final expected = Offset(
-        scene.left + scene.width * path[1].dx,
-        scene.top + scene.height * path[1].dy,
-      );
-      expect(
-        (t.getCenter(find.byKey(ValueKey('marker-${east.code}'))) - expected)
-            .distance,
-        lessThan(.01),
-      );
+      final viewer = find.byType(FlutterMap);
+      final controller = t.widget<FlutterMap>(viewer).mapController!;
       final marker = find.byKey(const ValueKey('marker-NTR-S-009'));
+      expect(t.getCenter(marker).dx, closeTo(t.getCenter(viewer).dx, 10));
       await t.tap(marker);
       await settle(t);
       expect(find.text('NTR-S-009 · 3.2 km'), findsOneWidget);
@@ -94,13 +89,13 @@ void main() {
       expect(t.getSize(viewer).height, lessThan(height));
       sheet.jumpTo(.54);
       await settle(t);
-      final initial = transform.value.clone();
+      final initial = controller.camera;
       final origin = t.getTopLeft(viewer) + const Offset(160, 160);
       await t.dragFrom(origin, const Offset(32, 28));
       await settle(t);
       expect(
-        transform.value.getTranslation().x,
-        isNot(initial.getTranslation().x),
+        controller.camera.center.longitude,
+        isNot(initial.center.longitude),
       );
       final left = await t.startGesture(origin - const Offset(30, 0));
       final right = await t.startGesture(origin + const Offset(30, 0));
@@ -109,10 +104,7 @@ void main() {
       await t.pump();
       await left.up();
       await right.up();
-      expect(
-        transform.value.getMaxScaleOnAxis(),
-        greaterThan(initial.getMaxScaleOnAxis()),
-      );
+      expect(controller.camera.zoom, greaterThan(initial.zoom));
       expect(find.byTooltip('Zoom in').hitTestable(), findsNothing);
       await t.tap(find.byTooltip('Map controls'));
       await settle(t);
@@ -122,10 +114,10 @@ void main() {
       );
       await t.tap(find.byTooltip('Recenter'));
       await settle(t);
-      expect(transform.value.getMaxScaleOnAxis(), closeTo(1.25, .001));
+      expect(controller.camera.zoom, closeTo(initial.zoom, .001));
       await t.tap(find.byTooltip('Zoom in'));
       await settle(t);
-      expect(transform.value.getMaxScaleOnAxis(), greaterThan(1.25));
+      expect(controller.camera.zoom, greaterThan(initial.zoom));
       await t.tap(find.byTooltip('Map controls'));
       await settle(t);
       expect(find.byTooltip('Zoom in').hitTestable(), findsNothing);
@@ -169,7 +161,7 @@ void main() {
     );
     await t.enterText(input('Specify issue type'), 'Loose footing');
     await t.enterText(input('Specify barricade type'), 'Timber rail');
-    await tap(t, 'Capture GPS location');
+    await tap(t, 'Get location');
     await tap(t, 'Demo capture');
     final measure = find.byType(TextFormField).last;
     await t.ensureVisible(measure);
@@ -253,7 +245,7 @@ void main() {
       await login(t);
       await tap(t, 'Resume');
       await tap(t, 'Add issue');
-      await tap(t, 'Capture GPS location');
+      await tap(t, 'Get location');
       await t.binding.handlePopRoute();
       await settle(t);
       await tap(t, 'Keep editing');
@@ -359,7 +351,7 @@ void main() {
       await tap(t, 'Add issue');
       await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
       await settle(t);
-      await tap(t, 'Capture GPS location');
+      await tap(t, 'Get location');
       await tap(t, 'Demo capture');
       final measure = find.byType(TextFormField).last;
       await t.ensureVisible(measure);
@@ -478,6 +470,38 @@ void main() {
     expect(fix.timestamp, gps.position.timestamp);
   });
 
+  testWidgets('Manual placement still requires capture and survives it', (
+    t,
+  ) async {
+    await boot(t);
+    await login(t);
+    await tap(t, 'Resume');
+    await tap(t, 'Add issue');
+    await t.tap(find.widgetWithText(ChoiceChip, 'Damage'));
+    await settle(t);
+    await tap(t, 'Add on map');
+    await t.tapAt(
+      t.getCenter(find.byType(FlutterMap).last) + const Offset(20, 0),
+    );
+    await settle(t);
+    await t.pump();
+    await tap(t, 'Confirm location');
+    await tap(t, 'Demo capture');
+    await t.enterText(find.byType(TextFormField).last, 'Repair');
+    await tap(t, 'Save issue');
+    expect(find.textContaining('Capture a GPS location'), findsOneWidget);
+    await tap(t, 'Get location');
+    await tap(t, 'Save issue');
+    final saved = ProviderScope.containerOf(t.element(find.byType(BarrierApp)))
+        .read(repository)
+        .stretches
+        .first
+        .issues
+        .last;
+    expect(saved.manual, isNotNull);
+    expect(saved.gps!.latitude, 11.123456);
+    expect(saved.point, saved.manual);
+  });
   testWidgets('Failed GPS recapture retains the last successful fix', (
     t,
   ) async {
@@ -487,7 +511,7 @@ void main() {
     await login(t);
     await tap(t, 'Resume');
     await tap(t, 'Add issue');
-    await tap(t, 'Capture GPS location');
+    await tap(t, 'Get location');
     expect(find.textContaining('GPS timed out'), findsOneWidget);
     expect(find.text('11.123456, 76.654321'), findsNothing);
     gps.captureFailure = null;

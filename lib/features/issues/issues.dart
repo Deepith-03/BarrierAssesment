@@ -192,19 +192,26 @@ class IssueDetails extends StatelessWidget {
         info('Associated stretch', '${s.name} (${s.code})'),
         info('Barricade type', i.displayBarrier),
         if (i.length > 0) info('Length', '${i.length} m'),
-        info('GPS coordinates', i.position),
+        info(
+          i.manual != null
+              ? 'Manual location'
+              : i.gps == null
+              ? 'Sample location'
+              : 'GPS coordinates',
+          i.position,
+        ),
         if (i.gps case final gps?) ...[
+          if (i.manual != null) info('GPS coordinates', gps.coordinates),
           info('GPS accuracy', gps.accuracyLabel),
           info('GPS captured', gps.capturedAt),
         ],
       ]),
       Panel([
         title('Issue location'),
-        const Text('Mock GPS • ±3 m'),
         SizedBox(
           height: 145,
           width: double.infinity,
-          child: InteractiveMap((layers) => routePreview(s, layers, only: i)),
+          child: InteractiveMap([s], selected: s, only: i),
         ),
       ]),
       Panel([title('Suggested remedial measure'), Text(i.measure)]),

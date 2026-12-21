@@ -151,13 +151,7 @@ class _ControlHome extends ConsumerState<ControlHome> {
                     child: map!,
                   ),
                   child: InteractiveMap(
-                    (layers) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        terrain(overview: true),
-                        if (layers) StretchMarkers(r.stretches, stretches),
-                      ],
-                    ),
+                    stretches,
                     toolbarTop: 68,
                     legend: mapLegend(const [
                       'In progress',

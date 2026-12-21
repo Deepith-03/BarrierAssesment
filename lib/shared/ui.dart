@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repository.dart';
-import 'interactive_map.dart';
 
 export 'package:material_ui/material_ui.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -252,78 +251,6 @@ Widget chips(
       ),
   ],
 );
-Widget terrain({BoxFit fit = BoxFit.cover, bool overview = false}) =>
-    SvgPicture.asset(
-      overview ? 'assets/art/terrain.svg' : 'assets/art/map.svg',
-      fit: fit,
-      semanticsLabel: 'Illustrative forest route',
-    );
-Widget routePreview(
-  Stretch stretch,
-  bool layers, {
-  bool details = false,
-  Issue? only,
-}) {
-  if (stretch.geometry.isNotEmpty) {
-    return ImportedRoutePreview(stretch, layers, details, only);
-  }
-  // Sample locations on the cubic route in the 393 by 440 terrain artwork.
-  const anchors = [
-    Offset(113, 304),
-    Offset(201, 244),
-    Offset(280, 190),
-    Offset(156, 277),
-  ];
-  Offset position(Issue issue) {
-    final i = coordinates.indexOf(issue.position);
-    return anchors[(i < 0 ? stretch.issues.indexOf(issue) : i) %
-        anchors.length];
-  }
-
-  return LayoutBuilder(
-    builder: (context, box) {
-      // Fit the route itself in short viewports while terrain fills the frame.
-      final scale = box.maxWidth / 393;
-      final height = box.maxHeight;
-      final focus = only == null || only.gps != null
-          ? const Offset(196.5, 231)
-          : position(only);
-      final sx = only == null || only.gps != null ? scale : scale * 1.8;
-      final sy = (height / 300).clamp(.1, sx);
-      final offset = Offset(
-        box.maxWidth / 2 - focus.dx * sx,
-        height * .58 - focus.dy * sy,
-      );
-      Offset point(Issue i) {
-        final p = position(i);
-        return Offset(p.dx * sx, p.dy * sy) + offset;
-      }
-
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          terrain(overview: true),
-          Positioned(
-            left: offset.dx,
-            top: offset.dy,
-            width: 393 * sx,
-            height: 440 * sy,
-            child: terrain(fit: BoxFit.fill),
-          ),
-          if (layers)
-            for (final issue in only == null ? stretch.issues : [only])
-              if (issue.gps == null)
-                Positioned(
-                  left: point(issue).dx - 22,
-                  top: point(issue).dy - 44,
-                  child: IssuePin(issue, stretch, details: details),
-                ),
-        ],
-      );
-    },
-  );
-}
-
 Widget photo(int n, {double? height, double? width}) => ClipRRect(
   borderRadius: BorderRadius.circular(12),
   child: SvgPicture.asset(

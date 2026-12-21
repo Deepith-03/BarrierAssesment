@@ -1,3 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
+
+import '../../shared/geo.dart';
+import '../../shared/location.dart';
+
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
@@ -135,6 +141,45 @@ class _ImportState extends ConsumerState<ImportStretch> {
       'Add Stretch',
       content([
         title('KML Route Import'),
+        if (kDebugMode)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.route),
+            label: const Text('Generate Test Stretch Near Me'),
+            onPressed: busy
+                ? null
+                : () async {
+                    setState(() => busy = true);
+                    try {
+                      final fix = await ref.read(deviceLocation).capture();
+                      if (!c.mounted) return;
+                      final draft = await Navigator.of(c).push<Stretch>(
+                        MaterialPageRoute(
+                          builder: (_) => _Nearby(fix, {
+                            for (final s in ref.read(repository).stretches)
+                              s.code,
+                            for (final f in files)
+                              if (f.$2 != null) f.$2!.code,
+                          }),
+                        ),
+                      );
+                      if (mounted && draft != null) {
+                        files.add((
+                          '${draft.code}.kml',
+                          draft,
+                          'Generated · ${draft.km}',
+                        ));
+                      }
+                    } catch (e) {
+                      if (c.mounted) {
+                        ScaffoldMessenger.of(c).showSnackBar(
+                          SnackBar(content: Text(locationError(e))),
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => busy = false);
+                    }
+                  },
+          ),
         Panel([
           const Icon(Icons.cloud_upload_outlined, size: 56, color: blue),
           title('Select KML files'),
@@ -162,6 +207,11 @@ class _ImportState extends ConsumerState<ImportStretch> {
                     : () => setState(() => files.remove(item)),
               ),
             ),
+            if (item.$2 case final route?)
+              SizedBox(
+                height: 200,
+                child: InteractiveMap([route], selected: route),
+              ),
           ]),
       ]),
       footer: action(
@@ -359,4 +409,132 @@ class _UserForm extends ConsumerState<UserForm> {
       }, Icons.save),
     ),
   );
+}
+
+String nearbyKml(GpsFix start, double heading, String name) {
+  final end = destination(start.point, heading * rad, 500);
+  final doc = XmlBuilder();
+  doc.element(
+    'kml',
+    attributes: {'xmlns': 'http://www.opengis.net/kml/2.2'},
+    nest: () {
+      doc.element(
+        'Placemark',
+        nest: () {
+          doc.element('name', nest: name);
+          doc.element(
+            'LineString',
+            nest: () {
+              doc.element(
+                'coordinates',
+                nest:
+                    '${start.longitude},${start.latitude},0 ${end.longitude},${end.latitude},0',
+              );
+            },
+          );
+        },
+      );
+    },
+  );
+  return doc.buildDocument().toXmlString();
+}
+
+class _Nearby extends StatefulWidget {
+  final GpsFix start;
+  final Set<String> taken;
+  const _Nearby(this.start, this.taken);
+  @override
+  State<_Nearby> createState() => _NearbyState();
+}
+
+class _NearbyState extends State<_Nearby> {
+  String name = 'Nearby Test Stretch';
+  late String code;
+  double heading = 90;
+  @override
+  void initState() {
+    super.initState();
+    var i = 1;
+    do {
+      code = 'TEST-S-${(i++).toString().padLeft(4, '0')}';
+    } while (widget.taken.contains(code));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = nearbyKml(widget.start, heading, name);
+    final valid =
+        RegExp(r'^[A-Z0-9-]+$').hasMatch(code) && !widget.taken.contains(code);
+    final preview = parseRoute('${valid ? code : "TEST"}.kml', source);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Preview test stretch')),
+      body: SafeArea(
+        child: content([
+          Text(
+            'Start · ${widget.start.coordinates} ±${widget.start.accuracyLabel}',
+          ),
+          SizedBox(
+            height: 250,
+            child: InteractiveMap(
+              [preview],
+              selected: preview,
+              fix: widget.start,
+            ),
+          ),
+          Text('500 m · Bearing ${heading.round()}°'),
+          Slider(
+            value: heading,
+            max: 359,
+            divisions: 359,
+            onChanged: (v) => setState(() => heading = v),
+          ),
+          TextFormField(
+            initialValue: code,
+            decoration: InputDecoration(
+              labelText: 'Stretch code',
+              errorText: valid
+                  ? null
+                  : 'Use a unique code with letters, numbers or hyphens',
+            ),
+            onChanged: (v) => setState(() => code = v.trim().toUpperCase()),
+          ),
+          TextFormField(
+            initialValue: name,
+            decoration: const InputDecoration(labelText: 'Stretch name'),
+            onChanged: (v) => setState(() => name = v.trim()),
+          ),
+          OutlinedButton(
+            onPressed: !valid || name.isEmpty
+                ? null
+                : () async {
+                    try {
+                      await const MethodChannel('barrier/export')
+                          .invokeMethod('save', {
+                            'content': source,
+                            'name': '$code.kml',
+                            'mime': 'application/vnd.google-earth.kml+xml',
+                          });
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Could not export KML')),
+                        );
+                      }
+                    }
+                  },
+            child: const Text('Export KML'),
+          ),
+          action(
+            'Use this stretch',
+            !valid || name.isEmpty
+                ? null
+                : () => Navigator.pop(context, preview),
+          ),
+          const Text(
+            'Tap Add Stretch after preview, then assign it under Users.',
+          ),
+        ]),
+      ),
+    );
+  }
 }

@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart' show LatLng;
+
 import 'staff.dart';
 export 'staff.dart';
 
@@ -19,11 +21,15 @@ const coordinates = [
   '11.6710° N, 76.1185° E',
 ];
 
+String coordinateLabel(LatLng p) =>
+    '${p.latitude.toStringAsFixed(6)}, ${p.longitude.toStringAsFixed(6)}';
+
 class GpsFix {
   final double latitude, longitude, accuracy;
   final DateTime timestamp;
   const GpsFix(this.latitude, this.longitude, this.accuracy, this.timestamp);
 
+  LatLng get point => LatLng(latitude, longitude);
   String get coordinates =>
       '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}';
   String get accuracyLabel => '${accuracy.toStringAsFixed(1)} m';
@@ -34,7 +40,11 @@ class Issue {
   final String category, barrier, measure, date;
   final String _samplePosition;
   final GpsFix? gps;
-  String get position => gps?.coordinates ?? _samplePosition;
+  final LatLng? manual;
+  LatLng? get point => manual ?? gps?.point;
+  String get position => manual == null
+      ? gps?.coordinates ?? _samplePosition
+      : coordinateLabel(manual!);
   final String customType, customBarrier;
   String get displayBarrier => customBarrier.isEmpty ? barrier : customBarrier;
   String get displayType =>
@@ -52,6 +62,7 @@ class Issue {
     this.customType = '',
     this.customBarrier = '',
     this.gps,
+    this.manual,
   });
   String get title => length == 0
       ? displayType

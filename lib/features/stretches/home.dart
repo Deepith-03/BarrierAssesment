@@ -37,6 +37,7 @@ class _Home extends ConsumerState<Home> {
               )),
         )
         .toList();
+    final shown = items.contains(s) ? s : items.firstOrNull;
     return Scaffold(
       bottomNavigationBar: const Tabs(0),
       body: SafeArea(
@@ -55,14 +56,14 @@ class _Home extends ConsumerState<Home> {
                   child: map!,
                 ),
                 child: InteractiveMap(
-                  (layers) => Stack(
-                    fit: StackFit.expand,
-                    children: [routePreview(s, layers, details: true)],
-                  ),
+                  items,
+                  selected: shown,
+                  details: true,
                   toolbarTop: 68,
                   legend: mapLegend([
                     ...categories.take(3),
-                    if (s.issues.any((i) => i.category == 'Other')) 'Other',
+                    if (shown?.issues.any((i) => i.category == 'Other') == true)
+                      'Other',
                   ]),
                 ),
               ),
@@ -70,7 +71,8 @@ class _Home extends ConsumerState<Home> {
                 listenable: sheet,
                 builder: (c, child) => Positioned(
                   bottom:
-                      box.maxHeight * (sheet.isAttached ? sheet.size : .48) + 4,
+                      box.maxHeight * (sheet.isAttached ? sheet.size : .48) +
+                      21,
                   left: 8,
                   right: 58,
                   child: IgnorePointer(
@@ -86,7 +88,11 @@ class _Home extends ConsumerState<Home> {
                       vertical: 2,
                     ),
                     child: Text(
-                      s.name,
+                      shown == null
+                          ? 'No routes to display'
+                          : shown.geometry.isEmpty
+                          ? '${shown.name} · No route geometry'
+                          : shown.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

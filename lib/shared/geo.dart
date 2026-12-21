@@ -1,0 +1,93 @@
+import 'dart:math' as m;
+
+import 'package:latlong2/latlong.dart' show LatLng;
+
+import '../data/repository.dart';
+
+const deviationThresholdMeters = 100.0;
+const radius = 6371000.0;
+const rad = m.pi / 180;
+
+// KML parser stores longitude first, in radians.
+final _routes = Expando<List<List<LatLng>>>();
+List<List<LatLng>> routes(Stretch s) => _routes[s] ??= [
+  for (final line in s.geometry)
+    [for (final (x, y) in line) LatLng(y / rad, x / rad)],
+];
+
+double angle(LatLng a, LatLng b) {
+  final h =
+      m.pow(m.sin((b.latitude - a.latitude) * rad / 2), 2) +
+      m.cos(a.latitude * rad) *
+          m.cos(b.latitude * rad) *
+          m.pow(m.sin((b.longitude - a.longitude) * rad / 2), 2);
+  return 2 * m.asin(m.sqrt(h.clamp(0, 1)));
+}
+
+double bearing(LatLng a, LatLng b) {
+  final x = a.latitude * rad,
+      y = b.latitude * rad,
+      d = (b.longitude - a.longitude) * rad;
+  return m.atan2(
+    m.sin(d) * m.cos(y),
+    m.cos(x) * m.sin(y) - m.sin(x) * m.cos(y) * m.cos(d),
+  );
+}
+
+LatLng destination(LatLng a, double direction, double metres) {
+  final x = a.latitude * rad, d = metres / radius;
+  final y = m.asin(
+    (m.sin(x) * m.cos(d) + m.cos(x) * m.sin(d) * m.cos(direction)).clamp(-1, 1),
+  );
+  final dx = m.atan2(
+    m.sin(direction) * m.sin(d) * m.cos(x),
+    m.cos(d) - m.sin(x) * m.sin(y),
+  );
+  return LatLng(y / rad, (a.longitude + dx / rad + 540) % 360 - 180);
+}
+
+double? distanceToRoute(LatLng p, List<List<LatLng>> lines) {
+  var best = double.infinity;
+  for (final line in lines) {
+    for (var i = 1; i < line.length; i++) {
+      final a = line[i - 1], b = line[i];
+      final length = angle(a, b), d = angle(a, p);
+      best = m.min(best, m.min(d, angle(b, p)));
+      if (length == 0) continue;
+      // Use the perpendicular only when its foot lies on the finite great-circle arc.
+      final delta = bearing(a, p) - bearing(a, b);
+      final along = m.atan2(m.sin(d) * m.cos(delta), m.cos(d));
+      if (along > 0 && along < length) {
+        best = m.min(best, m.asin((m.sin(d) * m.sin(delta)).abs().clamp(0, 1)));
+      }
+    }
+  }
+  return best.isFinite ? best * radius : null;
+}
+
+LatLng midpoint(List<List<LatLng>> lines) {
+  final segments = [
+    for (final l in lines)
+      for (var i = 1; i < l.length; i++)
+        (l[i - 1], l[i], angle(l[i - 1], l[i])),
+  ];
+  var remaining = segments.fold<double>(0, (sum, s) => sum + s.$3) / 2;
+  for (final (a, b, d) in segments) {
+    if (remaining <= d) {
+      return destination(a, bearing(a, b), remaining * radius);
+    }
+    remaining -= d;
+  }
+  return lines.last.last;
+}
+
+String distanceLabel(double d) => d < 1000
+    ? '${d.toStringAsFixed(1)} m'
+    : '${(d / 1000).toStringAsFixed(1)} km';
+String? warning(
+  double d,
+  String code, {
+  double threshold = deviationThresholdMeters,
+}) => d > threshold
+    ? 'You are ${distanceLabel(d)} from $code. Check you are on the right stretch, or place the issue on the map.'
+    : null;

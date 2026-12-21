@@ -170,6 +170,7 @@ class ControlDetails extends ConsumerWidget {
                           issue.photo,
                           issue.date,
                           gps: issue.gps,
+                          manual: issue.manual,
                           customType: customType,
                           customBarrier: customBarrier,
                         );
@@ -204,6 +205,7 @@ class ControlDetails extends ConsumerWidget {
             'category': i.category,
             if (i.customType.isNotEmpty) 'customType': i.customType,
             'position': i.position,
+            if (i.manual != null) 'manual': true,
             if (i.gps case final gps?) ...{
               'latitude': gps.latitude,
               'longitude': gps.longitude,
@@ -250,6 +252,8 @@ class ControlDetails extends ConsumerWidget {
           subtitle: Text(issue.position, style: mono),
           children: [
             if (issue.gps case final gps?) ...[
+              info('GPS coordinates', gps.coordinates),
+              if (issue.manual != null) info('Issue placement', 'Manual'),
               info('GPS accuracy', gps.accuracyLabel),
               info('GPS captured', gps.capturedAt),
             ],
@@ -326,7 +330,7 @@ class ControlDetails extends ConsumerWidget {
             borderRadius: BorderRadius.circular(16),
             child: SizedBox(
               height: 200,
-              child: InteractiveMap((layers) => routePreview(s, layers)),
+              child: InteractiveMap([s], selected: s),
             ),
           ),
           if (review)

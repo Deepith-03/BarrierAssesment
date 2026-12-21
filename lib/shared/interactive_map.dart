@@ -1,14 +1,34 @@
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'geo.dart';
+import 'location.dart';
+
 import 'dart:math' as math;
 
 import 'ui.dart';
 
 class InteractiveMap extends StatefulWidget {
-  final Widget Function(bool layers) scene;
+  final List<Stretch> stretches;
+  final Stretch? selected;
+  final Issue? only;
+  final GpsFix? fix;
+  final LatLng? pin;
+  final ValueChanged<LatLng>? onPick;
+  final bool details;
   final double toolbarTop;
   final Widget? legend;
   const InteractiveMap(
-    this.scene, {
+    this.stretches, {
     super.key,
+    this.selected,
+    this.only,
+    this.fix,
+    this.pin,
+    this.onPick,
+    this.details = false,
     this.toolbarTop = 4,
     this.legend,
   });
@@ -42,7 +62,15 @@ class _InteractiveMapState extends State<InteractiveMap>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) => sync(state);
   void sync(AppLifecycleState? state) {
-    if (visible && (state == null || state == AppLifecycleState.resumed)) {
+    final animated =
+        layers &&
+        widget.onPick == null &&
+        (issues.any((i) => i.point != null) ||
+            (widget.only == null &&
+                widget.stretches.any((s) => s.geometry.isNotEmpty)));
+    if (visible &&
+        animated &&
+        (state == null || state == AppLifecycleState.resumed)) {
       if (!pulse.isAnimating) pulse.repeat();
     } else {
       pulse.stop();
@@ -52,89 +80,152 @@ class _InteractiveMapState extends State<InteractiveMap>
   Offset? anchor;
   Widget? popup;
 
-  final transform = TransformationController();
-  late final clock = AnimationController(vsync: this)..addListener(tick);
-  Matrix4 start = Matrix4.identity(), end = Matrix4.identity();
+  final controller = MapController();
   Size size = Size.zero;
   bool expanded = false, layers = true;
-  Matrix4 centered(double scale) => matrix(
-    scale,
-    size.width * (1 - 1.18 * scale) / 2,
-    size.height * (1 - 1.18 * scale) / 2,
+  GpsFix? captured;
+  bool locating = false;
+  GpsFix? get fix => widget.fix ?? captured;
+  DateTime? lastTileError;
+  late final tiles = TileLayer(
+    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    userAgentPackageName: 'com.example.barrier_assessment',
+    maxNativeZoom: 19,
+    keepBuffer: 2,
+    panBuffer: 0,
+    evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
+    errorTileCallback: (_, e, s) {
+      if (!mounted || !visible) return;
+      final now = DateTime.now();
+      if (lastTileError != null &&
+          now.difference(lastTileError!).inMinutes < 2) {
+        return;
+      }
+      lastTileError = now;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Some map tiles are unavailable. Local routes and GPS still work.',
+          ),
+        ),
+      );
+    },
   );
-  Matrix4 matrix(double scale, double x, double y) => Matrix4.identity()
-    ..setEntry(0, 0, scale)
-    ..setEntry(1, 1, scale)
-    ..setEntry(2, 2, scale)
-    ..setTranslationRaw(x, y, 0);
-  void tick() {
-    transform.value = Matrix4Tween(
-      begin: start,
-      end: end,
-    ).lerp(Curves.easeInOutCubic.transform(clock.value));
+  Iterable<Issue> get issues => widget.only != null
+      ? [widget.only!]
+      : widget.selected?.issues ?? const [];
+  List<LatLng> get focus {
+    if (widget.only?.point case final p?) return [p];
+    final selected = widget.selected;
+    final points =
+        (selected != null && selected.geometry.isNotEmpty
+                ? [selected]
+                : widget.stretches)
+            .expand(routes)
+            .expand((l) => l)
+            .toList();
+    if (points.isEmpty) points.addAll(issues.map((i) => i.point).nonNulls);
+    return points;
   }
 
-  void move(double? factor) {
-    start = transform.value.clone();
-    final old = start.getMaxScaleOnAxis();
-    final scale = (old * (factor ?? 1)).clamp(1.0, 4.0);
-    final center = size.center(Offset.zero);
-    final point = transform.toScene(center);
-    end = factor == null
-        ? centered(1.25)
-        : matrix(
-            scale,
-            (center.dx - point.dx * scale).clamp(
-              size.width * (1 - 1.18 * scale),
-              0.0,
-            ),
-            (center.dy - point.dy * scale).clamp(
-              size.height * (1 - 1.18 * scale),
-              0.0,
-            ),
-          );
-    clock.stop();
-    clock.duration = motion(context, 300);
-    if (clock.duration == Duration.zero) {
-      transform.value = end;
+  late final initialFit = fit();
+  CameraFit? fit() {
+    final pts = focus;
+    if (pts.isEmpty) return null;
+    return CameraFit.bounds(
+      bounds: LatLngBounds.fromPoints(pts),
+      maxZoom: 17,
+      padding: EdgeInsets.fromLTRB(32, widget.toolbarTop + 18, 42, 32),
+    );
+  }
+
+  void reset() {
+    controller.rotate(0);
+    final bounds = fit();
+    if (bounds != null) {
+      controller.fitCamera(bounds);
+    } else if (fix != null) {
+      controller.move(fix!.point, 17);
     } else {
-      clock.forward(from: 0);
+      controller.move(const LatLng(0, 0), 2);
     }
+  }
+
+  @override
+  void didUpdateWidget(InteractiveMap old) {
+    super.didUpdateWidget(old);
+    sync(WidgetsBinding.instance.lifecycleState);
+    if (widget.fix != null) captured = null;
+    if (old.selected != widget.selected ||
+        old.only != widget.only ||
+        !listEquals(old.stretches, widget.stretches) ||
+        (old.fix == null && widget.fix != null && focus.isEmpty)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) reset();
+      });
+    }
+  }
+
+  Future<void> locate() async {
+    if (locating) return;
+    try {
+      locating = true;
+      final current =
+          widget.fix ??
+          await ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(deviceLocation).capture();
+      if (!mounted) return;
+      if (widget.fix == null) setState(() => captured = current);
+      controller.move(current.point, 17);
+      if (widget.fix == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${current.coordinates} · ±${current.accuracyLabel}'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(locationError(e))));
+      }
+    } finally {
+      locating = false;
+    }
+  }
+
+  late final AnimationController zoomAnimation =
+      AnimationController(vsync: this)..addListener(() {
+        controller.move(
+          controller.camera.center,
+          zoomStart +
+              zoomChange * Curves.easeInOut.transform(zoomAnimation.value),
+        );
+      });
+  double zoomStart = 0;
+  int zoomChange = 0;
+  void zoom(int change) {
+    zoomStart = controller.camera.zoom;
+    zoomChange = change;
+    zoomAnimation.duration = motion(context, 250);
+    zoomAnimation.forward(from: 0);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     pulse.dispose();
-    clock.dispose();
-    transform.dispose();
+    zoomAnimation.dispose();
+    controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (c, b) {
-      if (size != b.biggest) {
-        clock.stop();
-        final previous = size;
-        final focus = transform.toScene(previous.center(Offset.zero));
-        final scale = transform.value.getMaxScaleOnAxis();
-        size = b.biggest;
-        anchor = null;
-        transform.value = previous.isEmpty
-            ? centered(1.25)
-            : matrix(
-                scale,
-                (size.width * (.5 - focus.dx / previous.width * scale)).clamp(
-                  size.width * (1 - 1.18 * scale),
-                  0.0,
-                ),
-                (size.height * (.5 - focus.dy / previous.height * scale)).clamp(
-                  size.height * (1 - 1.18 * scale),
-                  0.0,
-                ),
-              );
-      }
+      size = b.biggest;
       final top = widget.toolbarTop;
       final popupWidth = math.min(202.0, size.width - 12);
       final left = ((anchor?.dx ?? 0) - popupWidth / 2).clamp(
@@ -147,32 +238,147 @@ class _InteractiveMapState extends State<InteractiveMap>
         children: [
           Listener(
             onPointerDown: (_) {
-              clock.stop();
+              zoomAnimation.stop();
               dismiss();
             },
-            child: InteractiveViewer(
-              constrained: false,
-              alignment: Alignment.topLeft,
-              transformationController: transform,
-              maxScale: 4,
-              child: SizedBox(
-                width: size.width * 1.18,
-                height: size.height * 1.18,
-                child: RepaintBoundary(child: widget.scene(layers)),
+            child: FlutterMap(
+              mapController: controller,
+              options: MapOptions(
+                initialCameraFit: initialFit,
+                initialCenter: fix?.point ?? const LatLng(0, 0),
+                initialZoom: fix == null ? 2 : 17,
+                minZoom: 1,
+                maxZoom: 20,
+                onTap: (_, p) => widget.onPick?.call(p),
+              ),
+              children: [
+                if (mapTilesEnabled) tiles,
+                if (layers)
+                  PolylineLayer(
+                    polylines: [
+                      for (final s in widget.stretches)
+                        for (final line in routes(s))
+                          Polyline(
+                            points: line,
+                            strokeWidth: s == widget.selected ? 4 : 3,
+                            borderStrokeWidth: 1.5,
+                            borderColor: Colors.white,
+                            color: s == widget.selected
+                                ? blue
+                                : statusStyle(s.status).$1,
+                          ),
+                    ],
+                  ),
+                if (fix case final gps?)
+                  CircleLayer(
+                    circles: [
+                      CircleMarker(
+                        point: gps.point,
+                        radius: gps.accuracy,
+                        useRadiusInMeter: true,
+                        color: blue.withValues(alpha: .14),
+                        borderColor: blue,
+                        borderStrokeWidth: 1,
+                      ),
+                    ],
+                  ),
+                MarkerLayer(
+                  rotate: true,
+                  markers: [
+                    if (layers && widget.onPick == null && widget.only == null)
+                      for (final s in widget.stretches)
+                        if (s.geometry.isNotEmpty) statusMarker(s),
+                    if (layers && widget.onPick == null)
+                      for (final issue in issues)
+                        if (issue.point case final point?)
+                          Marker(
+                            point: point,
+                            alignment: Alignment.topCenter,
+                            width: 44,
+                            height: 44,
+                            child: IssuePin(
+                              issue,
+                              widget.selected!,
+                              details: widget.details,
+                            ),
+                          ),
+                    if (fix case final gps?)
+                      Marker(
+                        point: gps.point,
+                        child: const Center(
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: Colors.white,
+                            child: CircleAvatar(
+                              radius: 7,
+                              backgroundColor: blue,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (widget.pin case final pin?)
+                      Marker(
+                        point: pin,
+                        alignment: Alignment.topCenter,
+                        width: 40,
+                        height: 40,
+                        child: const Icon(
+                          Icons.location_pin,
+                          size: 40,
+                          color: Colors.red,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Material(
+              color: Colors.white,
+              child: InkWell(
+                onTap: () => launchUrl(
+                  Uri.parse('https://www.openstreetmap.org/copyright'),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(3),
+                  child: Text(
+                    '© OpenStreetMap contributors',
+                    style: TextStyle(fontSize: 10, color: navy),
+                  ),
+                ),
               ),
             ),
           ),
+          if (!widget.details &&
+              widget.stretches.every((s) => s.geometry.isEmpty) &&
+              widget.onPick == null)
+            Positioned(
+              left: 6,
+              bottom: 21,
+              child: const IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: Text(
+                    'No route geometry',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ),
+              ),
+            ),
           if (widget.legend != null)
             Positioned(
               top: top,
               left: 6,
-              bottom: 4,
+              bottom: 38,
               child: Align(alignment: Alignment.topLeft, child: widget.legend),
             ),
           Positioned(
             top: top,
             right: 4,
-            bottom: 2,
+            bottom: 19,
             child: Align(
               alignment: Alignment.topRight,
               child: SingleChildScrollView(
@@ -199,22 +405,28 @@ class _InteractiveMapState extends State<InteractiveMap>
                                   control(
                                     'Toggle layers',
                                     Icons.layers_outlined,
-                                    () => setState(() => layers = !layers),
+                                    () => setState(() {
+                                      layers = !layers;
+                                      sync(
+                                        WidgetsBinding.instance.lifecycleState,
+                                      );
+                                    }),
                                   ),
                                   control(
                                     'Recenter',
-                                    Icons.my_location,
-                                    () => move(null),
+                                    Icons.center_focus_strong,
+                                    reset,
                                   ),
                                   control(
-                                    'Zoom in',
-                                    Icons.add,
-                                    () => move(1.35),
+                                    "My location",
+                                    Icons.my_location,
+                                    locate,
                                   ),
+                                  control('Zoom in', Icons.add, () => zoom(1)),
                                   control(
                                     'Zoom out',
                                     Icons.remove,
-                                    () => move(1 / 1.35),
+                                    () => zoom(-1),
                                   ),
                                 ],
                               )
@@ -272,6 +484,52 @@ class _InteractiveMapState extends State<InteractiveMap>
       );
     },
   );
+  Marker statusMarker(Stretch s) {
+    final style = statusStyle(s.status);
+    return Marker(
+      point: _midpoints[s] ??= midpoint(routes(s)),
+      width: 44,
+      height: 44,
+      child: Builder(
+        builder: (marker) => Semantics(
+          label: '${s.name}, ${s.status}',
+          button: true,
+          child: GestureDetector(
+            key: ValueKey('marker-${s.code}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => select(
+              marker,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  title(s.name),
+                  Text(s.status),
+                  Text('${s.code} · ${s.km}'),
+                  Text('${issueCount(s.issues.length)} · ${s.progress}%'),
+                ],
+              ),
+            ),
+            child: SizedBox.square(
+              dimension: 44,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _StatusPulse(style.$1, pulse, s.status),
+                  child: Center(
+                    child: CircleAvatar(
+                      radius: 10,
+                      backgroundColor: Colors.white,
+                      child: Icon(style.$2, size: 17, color: style.$1),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget pointer(double x, bool down) => SizedBox(
     height: 7,
     child: Stack(
@@ -455,238 +713,8 @@ Widget mapLegend(List<String> values, {bool statuses = false}) => Material(
   ),
 );
 
-List<List<Offset>> stretchPaths(Stretch s, List<Stretch> stretches) {
-  final imported = stretches
-      .expand((s) => s.geometry)
-      .expand((line) => line)
-      .toList();
-  final xs = imported.map((p) => p.$1), ys = imported.map((p) => p.$2);
-  final originX = xs.isEmpty
-      ? 0.0
-      : (xs.reduce(math.min) + xs.reduce(math.max)) / 2;
-  final originY = ys.isEmpty
-      ? 0.0
-      : (ys.reduce(math.min) + ys.reduce(math.max)) / 2;
-  final span = imported.isEmpty
-      ? 1.0
-      : math.max(
-          1e-10,
-          math.max(
-            xs.reduce(math.max) - xs.reduce(math.min),
-            ys.reduce(math.max) - ys.reduce(math.min),
-          ),
-        );
-
-  if (s.geometry.isNotEmpty) {
-    return [
-      for (final line in s.geometry)
-        [
-          for (final p in line)
-            Offset(
-              .5 + (p.$1 - originX) / span * .66,
-              .5 - (p.$2 - originY) / span * .66,
-            ),
-        ],
-    ];
-  }
-  return [
-    switch (s.code) {
-      'NTR-S-0020' => const [
-        Offset(.16, .70),
-        Offset(.39, .57),
-        Offset(.49, .46),
-      ],
-      'NTR-S-009' => const [
-        Offset(.53, .62),
-        Offset(.67, .48),
-        Offset(.81, .42),
-      ],
-      'NTR-S-0014' => const [
-        Offset(.27, .43),
-        Offset(.45, .36),
-        Offset(.57, .23),
-      ],
-      _ => const <Offset>[],
-    },
-  ];
-}
-
-class StretchMarkers extends StatelessWidget {
-  final List<Stretch> stretches, visibleStretches;
-  const StretchMarkers(this.stretches, this.visibleStretches, {super.key});
-  @override
-  Widget build(BuildContext c) => LayoutBuilder(
-    builder: (c, b) {
-      return Stack(
-        children: [
-          for (final s in visibleStretches)
-            Builder(
-              builder: (ctx) {
-                final lines = stretchPaths(s, stretches),
-                    style = statusStyle(s.status);
-                if (lines.first.isEmpty) return const SizedBox.shrink();
-                final line = lines.reduce(
-                  (a, b) => a.length >= b.length ? a : b,
-                );
-                final point = line.length == 2
-                    ? Offset.lerp(line.first, line.last, .5)!
-                    : line[line.length ~/ 2];
-                final pulse = c
-                    .findAncestorStateOfType<_InteractiveMapState>()!
-                    .pulse;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    IgnorePointer(
-                      child: CustomPaint(painter: _Routes(lines, style.$1)),
-                    ),
-                    Positioned(
-                      left: point.dx * b.maxWidth - 22,
-                      top: point.dy * b.maxHeight - 22,
-                      child: Builder(
-                        builder: (marker) => Semantics(
-                          label: '${s.name}, ${s.status}',
-                          button: true,
-                          child: GestureDetector(
-                            key: ValueKey('marker-${s.code}'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => c
-                                .findAncestorStateOfType<
-                                  _InteractiveMapState
-                                >()!
-                                .select(
-                                  marker,
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      title(s.name),
-                                      Text(s.status),
-                                      Text('${s.code} · ${s.km}'),
-                                      Text(
-                                        '${issueCount(s.issues.length)} · ${s.progress}%',
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            child: SizedBox.square(
-                              dimension: 44,
-                              child: RepaintBoundary(
-                                child: CustomPaint(
-                                  painter: _StatusPulse(
-                                    style.$1,
-                                    pulse,
-                                    s.status,
-                                  ),
-                                  child: Center(
-                                    child: CircleAvatar(
-                                      radius: 10,
-                                      backgroundColor: Colors.white,
-                                      child: Icon(
-                                        style.$2,
-                                        size: 17,
-                                        color: style.$1,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-        ],
-      );
-    },
-  );
-}
-
-class ImportedRoutePreview extends StatelessWidget {
-  final Stretch stretch;
-  final bool layers, details;
-  final Issue? only;
-  const ImportedRoutePreview(
-    this.stretch,
-    this.layers,
-    this.details,
-    this.only, {
-    super.key,
-  });
-  @override
-  Widget build(BuildContext c) {
-    final paths = stretchPaths(stretch, [stretch]);
-    final line = paths.reduce((a, b) => a.length >= b.length ? a : b);
-    Offset position(Issue issue) {
-      // Place seeded sample issues along the illustration.
-      final sample = coordinates.indexOf(issue.position);
-      final t =
-          ((sample < 0 ? stretch.issues.indexOf(issue) : sample) % 4 + 1) *
-          (line.length - 1) /
-          5;
-      return Offset.lerp(line[t.floor()], line[t.ceil()], t - t.floor())!;
-    }
-
-    return LayoutBuilder(
-      builder: (c, b) => Stack(
-        fit: StackFit.expand,
-        children: [
-          terrain(overview: true),
-          CustomPaint(painter: _Routes(paths, blue)),
-          if (layers)
-            for (final issue in only == null ? stretch.issues : [only!])
-              if (issue.gps == null)
-                Positioned(
-                  left: b.maxWidth * position(issue).dx - 22,
-                  top: b.maxHeight * position(issue).dy - 44,
-                  child: IssuePin(issue, stretch, details: details),
-                ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Routes extends CustomPainter {
-  final List<List<Offset>> lines;
-  final Color color;
-  _Routes(this.lines, this.color);
-  @override
-  void paint(Canvas c, Size size) {
-    for (final line in lines) {
-      final p = Path();
-      for (final (i, v) in line.indexed) {
-        if (i == 0) {
-          p.moveTo(v.dx * size.width, v.dy * size.height);
-        } else {
-          p.lineTo(v.dx * size.width, v.dy * size.height);
-        }
-      }
-      final brush = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round;
-      c.drawPath(
-        p,
-        brush
-          ..color = Colors.white
-          ..strokeWidth = 6,
-      );
-      c.drawPath(
-        p,
-        brush
-          ..color = color
-          ..strokeWidth = 3,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Routes old) => old.lines != lines || old.color != color;
-}
+final _midpoints = Expando<LatLng>();
+bool mapTilesEnabled = true;
 
 class _StatusPulse extends _Halo {
   final String status;

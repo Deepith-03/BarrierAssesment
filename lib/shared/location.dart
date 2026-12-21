@@ -115,6 +115,7 @@ class AssessmentLocation extends ChangeNotifier with WidgetsBindingObserver {
   String? _assessment;
   int _generation = 0;
   StreamSubscription<GpsFix>? _subscription;
+  Timer? _firstFixTimeout;
   Future<void> _stopped = Future.value();
   GpsFix? fix;
   String? error;
@@ -140,6 +141,7 @@ class AssessmentLocation extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _stop() {
+    _firstFixTimeout?.cancel();
     _generation++;
     if (_subscription case final subscription?) {
       _stopped = subscription.cancel();
@@ -165,9 +167,17 @@ class AssessmentLocation extends ChangeNotifier with WidgetsBindingObserver {
           _prompt = false;
           await device.authorize(prompt: prompt);
           if (generation != _generation) return;
+          // Stationary officers may receive no movement updates after a fix.
+          // Only time out the initial search and keep listening for recovery.
+          _firstFixTimeout = Timer(const Duration(seconds: 20), () {
+            if (generation != _generation || fix != null) return;
+            error = 'No GPS signal yet. Move to an open area or retry.';
+            notifyListeners();
+          });
           _subscription = device.track().listen(
             (position) {
               if (generation != _generation) return;
+              _firstFixTimeout?.cancel();
               fix = position;
               error = null;
               notifyListeners();

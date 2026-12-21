@@ -1,3 +1,6 @@
+import 'package:latlong2/latlong.dart' show LatLng;
+
+import '../../shared/geo.dart';
 import '../../shared/ui.dart';
 import '../../shared/location.dart';
 
@@ -131,7 +134,8 @@ Widget assessmentSteps(
 ]);
 
 class LiveAssessmentLocation extends ConsumerWidget {
-  const LiveAssessmentLocation({super.key});
+  final Stretch stretch;
+  const LiveAssessmentLocation(this.stretch, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -142,7 +146,7 @@ class LiveAssessmentLocation extends ConsumerWidget {
       if (fix != null) ...[
         Text(fix.coordinates, style: mono),
         Text('Accuracy ${fix.accuracyLabel}'),
-        const Text('GPS position and recentering require a geographic map.'),
+        distanceNotice(stretch, fix),
       ] else
         Text(location.error ?? 'Waiting for a GPS fix'),
       if (location.error != null)
@@ -150,6 +154,10 @@ class LiveAssessmentLocation extends ConsumerWidget {
           onPressed: location.retry,
           child: const Text('Retry live GPS'),
         ),
+      SizedBox(
+        height: 225,
+        child: InteractiveMap([stretch], selected: stretch, fix: fix),
+      ),
     ]);
   }
 }
@@ -239,7 +247,7 @@ class Active extends ConsumerWidget {
             ),
             for (final i in s.issues) issueTile(c, s, i),
           ]),
-        const LiveAssessmentLocation(),
+        LiveAssessmentLocation(s),
       ]),
       stretch: s,
       footer: action(
@@ -266,6 +274,14 @@ class _Record extends ConsumerState<RecordIssue> {
       measure = '',
       length = '';
   GpsFix? gps;
+  LatLng? manual;
+  Future<void> pick() async {
+    final result = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(builder: (_) => LocationPicker(widget.s, manual, gps)),
+    );
+    if (mounted && result != null) setState(() => manual = result);
+  }
+
   bool capturing = false;
   String? captureError;
 
@@ -328,6 +344,7 @@ class _Record extends ConsumerState<RecordIssue> {
           !saved &&
           (category != 'Gap' ||
               barrier != barriers.first ||
+              manual != null ||
               gps != null ||
               image != null ||
               length.isNotEmpty ||
@@ -432,9 +449,30 @@ class _Record extends ConsumerState<RecordIssue> {
                       : captureError != null
                       ? 'Retry GPS capture'
                       : gps == null
-                      ? 'Capture GPS location'
+                      ? 'Get location'
                       : 'Recapture GPS location',
                 ),
+              ),
+              OutlinedButton.icon(
+                onPressed: capturing ? null : pick,
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const Text('Add on map'),
+              ),
+              if (manual case final p?) ...[
+                Text('Manual issue location: ${coordinateLabel(p)}'),
+                TextButton(
+                  onPressed: () => setState(() => manual = null),
+                  child: const Text('Use GPS for issue'),
+                ),
+                if (gps == null) const Text('GPS capture is still required.'),
+              ],
+              Consumer(
+                builder: (_, ref, child) {
+                  final current = ref.watch(assessmentLocation).fix ?? gps;
+                  return current == null
+                      ? const SizedBox.shrink()
+                      : distanceNotice(widget.s, current);
+                },
               ),
             ]),
             Panel([
@@ -504,6 +542,7 @@ class _Record extends ConsumerState<RecordIssue> {
                         image!,
                         today(),
                         gps: gps,
+                        manual: manual,
                         customBarrier: barrier == barriers.last
                             ? customBarrier.trim()
                             : '',
@@ -684,7 +723,7 @@ class _Barricade extends ConsumerState<Barricade> {
             (v) => setState(() => owner = v),
           ),
         ]),
-        const LiveAssessmentLocation(),
+        LiveAssessmentLocation(widget.s),
       ]),
       stretch: widget.s,
       footer: Column(
@@ -788,7 +827,7 @@ class Review extends ConsumerWidget {
           onChanged: (v) =>
               repo.update(s, () => s.reviewConfirmed = v ?? false),
         ),
-        const LiveAssessmentLocation(),
+        LiveAssessmentLocation(s),
       ]),
       stretch: s,
       footer: action(
@@ -820,9 +859,7 @@ class Submitted extends StatelessWidget {
         SizedBox(
           height: 175,
           width: double.infinity,
-          child: InteractiveMap(
-            (layers) => routePreview(s, layers, details: true),
-          ),
+          child: InteractiveMap([s], selected: s, details: true),
         ),
         Text(
           '✓  Submitted ${s.submitted}',
@@ -845,5 +882,78 @@ class Submitted extends StatelessWidget {
       ]),
     ]),
     tab: 0,
+  );
+}
+
+Widget distanceNotice(Stretch s, GpsFix gps) {
+  final d = distanceToRoute(gps.point, routes(s));
+  if (d == null) return const SizedBox.shrink();
+  final message = warning(d, s.code);
+  return message == null
+      ? Text('${distanceLabel(d)} from ${s.code}')
+      : ColoredBox(
+          color: const Color(0xfffff3db),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Text(
+              message,
+              style: const TextStyle(color: Color(0xff834600)),
+            ),
+          ),
+        );
+}
+
+class LocationPicker extends ConsumerStatefulWidget {
+  final Stretch stretch;
+  final LatLng? initial;
+  final GpsFix? captured;
+  const LocationPicker(this.stretch, this.initial, this.captured, {super.key});
+  @override
+  ConsumerState<LocationPicker> createState() => _LocationPickerState();
+}
+
+class _LocationPickerState extends ConsumerState<LocationPicker> {
+  late LatLng? pin = widget.initial;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Place issue on map')),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: InteractiveMap(
+              [widget.stretch],
+              selected: widget.stretch,
+              fix: ref.watch(assessmentLocation).fix ?? widget.captured,
+              pin: pin,
+              onPick: (p) => setState(() => pin = p),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              pin == null
+                  ? 'Tap the map to place the issue'
+                  : coordinateLabel(pin!),
+              style: mono,
+            ),
+          ),
+          OverflowBar(
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: pin == null
+                    ? null
+                    : () => Navigator.pop(context, pin),
+                child: const Text('Confirm location'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
   );
 }
